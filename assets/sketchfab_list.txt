@@ -62,7 +62,7 @@ search c4 explosive | max 5000
 search binoculars | max 8000
 
 # Mission 4 (Cold Storage) and Mission 5 (Iron Rail)
-search diesel locomotive | max 60000
+search train locomotive low poly | max 80000
 search freight train boxcar | max 30000
 search train flatcar | max 30000
 search railway track | max 10000

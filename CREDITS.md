@@ -49,7 +49,6 @@ Textures, skies and props: Poly Haven (CC0).
 - **SCP Keycards** by Yanez Designs - CC Attribution - https://sketchfab.com/3d-models/e519db7553674745be0838e1dce9fce3
 - **Simple Old C4** by Blender3D - CC Attribution - https://sketchfab.com/3d-models/43d3b6a933b04aea8006d790627f9555
 - **Binoculars "Б-8"  USSR 1935г** by Gonya - CC Attribution - https://sketchfab.com/3d-models/063c8a88876040959c7d99bdf1ece98d
-- **Locomotive Headlamp** by Scottish Maritime Museum - CC0 Public Domain - https://sketchfab.com/3d-models/f4f2e2d5cbda44ae8f059a267b459269
 - **Railway Boxcar Freight Wagon | Detailed 3D Model** by saadthedesigner314 - CC Attribution - https://sketchfab.com/3d-models/6cede42e50cc4042addfbedac1311551
 - **Train_flatcar** by zairiq zairiq - CC Attribution - https://sketchfab.com/3d-models/d75522d400384424936d632523130bbc
 - **Railway track train route Railway parts rail** by Mehdi Shahsavan - CC Attribution - https://sketchfab.com/3d-models/ff61d3a223af4ee3b1e67bbc9c52dbe9
