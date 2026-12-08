@@ -55,3 +55,4 @@ Textures, skies and props: Poly Haven (CC0).
 - **Warehouse FBX Model Free** by Nicholas-3D - CC Attribution - https://sketchfab.com/3d-models/daa7fd3ff88945298d00045ca40a4c03
 - **Forklift low poly** by Ricardo Sanchez - CC Attribution - https://sketchfab.com/3d-models/8ab650b3982243f8b661142de50f79c9
 - **water tower** by Lora - CC Attribution - https://sketchfab.com/3d-models/1c2f86dc8f794c85a91706d401d104db
+- **Locomotive** by yanix - CC Attribution - https://sketchfab.com/3d-models/d89f7d5a37ef43119e7b6c37b41c69cb
