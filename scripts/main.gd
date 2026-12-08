@@ -155,7 +155,7 @@ func show_menu() -> void:
 	box.add_child(UI.button("CONTROLS", _show_controls))
 	box.add_child(UI.button("CREDITS", _show_credits))
 	box.add_child(UI.button("EXIT GAME", func(): get_tree().quit()))
-	var foot := UI.label("v0.2  -  Missions 1-3 of 20  -  F11 toggles fullscreen", 13, Color(0.7, 0.7, 0.68), false)
+	var foot := UI.label("v0.4  -  Missions 1-5 of 20  -  F11 toggles fullscreen", 13, Color(0.7, 0.7, 0.68), false)
 	UI.place(foot, Control.PRESET_BOTTOM_LEFT, 80, -44, 800, -20)
 	menu_layer.add_child(foot)
 	panel = Control.new()

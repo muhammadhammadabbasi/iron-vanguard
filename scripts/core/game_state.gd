@@ -17,6 +17,12 @@ const MISSIONS := [
 	{"id": 3, "name": "THE WATCHERS", "script": "res://scripts/missions/m03_watchers.gd",
 		"place": "Hilltop radar station", "time": "1850 HRS",
 		"brief": "A radar station on the hill tracks every helicopter in the valley. Shut down its security cameras from the control room, plant C4 on the radar dish and reach the landing zone for extraction."},
+	{"id": 4, "name": "COLD STORAGE", "script": "res://scripts/missions/m04_cold_storage.gd",
+		"place": "Ostrava supply depot", "time": "0710 HRS",
+		"brief": "Every Red Jackal shipment in the valley passes through the Ostrava supply depot. Take the quartermaster's keycard from his cabin, unlock the records office and photograph the shipping manifests. Raven will extract you from the field south of the depot."},
+	{"id": 5, "name": "IRON RAIL", "script": "res://scripts/missions/m05_iron_rail.gd",
+		"place": "Iron Rail freight yard", "time": "2340 HRS",
+		"brief": "The warhead casings leave tonight by train. Find wagon VK-4417 in the floodlit rail yard and plant a tracker on it. When the train leaves the yard locks down: get out through the east culvert before the timer runs out."},
 ]
 
 var difficulty := 1
@@ -24,7 +30,7 @@ var sensitivity := 0.3
 var fullscreen := true
 var quality := 1
 var volume := 0.9
-var unlocked := 3
+var unlocked := 5
 var current_mission := 1
 var skip_menu := false
 
@@ -121,7 +127,7 @@ func _load() -> void:
 	fullscreen = bool(cf.get_value("game", "fullscreen", true))
 	quality = clampi(int(cf.get_value("game", "quality", 1)), 0, 2)
 	volume = clampf(float(cf.get_value("game", "volume", 0.9)), 0.0, 1.0)
-	unlocked = clampi(int(cf.get_value("progress", "unlocked", 3)), 3, MISSIONS.size())
+	unlocked = clampi(int(cf.get_value("progress", "unlocked", 5)), 5, MISSIONS.size())
 
 
 func _input(event: InputEvent) -> void:

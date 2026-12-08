@@ -42,17 +42,59 @@ jobs:
           ~/godot/godot --headless --export-release "Windows Desktop" "$PWD/build/IronVanguard.exe"
           ls -la build
 
-      - name: Build installer
+      - name: Build installers (single file + small parts)
         run: |
+          set -e
           cp build/IronVanguard.exe build/IronVanguard.pck tools/installer/
-          cd tools/installer && makensis -V2 installer.nsi && ls -la *.exe
+          cd tools/installer
+          makensis -V2 installer.nsi
+          ./make_parts.sh "$PWD/IronVanguard.pck"
+          makensis -V2 installer_parts.nsi
+          V="$(tr -d ' \n' < VERSION)"
+          mkdir -p ../../release
+          mv "IronVanguard_Setup_v${V}.exe" "IronVanguard_Setup_v${V}_Parts.exe" ../../release/
+          mv parts/* ../../release/
+          cd ../../release && sha256sum * > SHA256SUMS.txt && ls -la && cat SHA256SUMS.txt
+
+      - name: Test both installers on Wine (install, compare files, reject a broken part)
+        run: |
+          set -e
+          sudo dpkg --add-architecture i386
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq wine wine32:i386 xvfb > /dev/null
+          export WINEDEBUG=-all WINEPREFIX="$HOME/wp"
+          xvfb-run -a wineboot -i || true
+          wineserver -w || true
+          V="$(tr -d ' \n' < tools/installer/VERSION)"
+          PCK="$PWD/build/IronVanguard.pck"
+          cd release
+          xvfb-run -a wine "IronVanguard_Setup_v${V}_Parts.exe" /S '/D=C:\IVParts'; wineserver -w || true
+          ls -la "$WINEPREFIX/drive_c/IVParts"
+          cmp "$WINEPREFIX/drive_c/IVParts/IronVanguard.pck" "$PCK"
+          test -s "$WINEPREFIX/drive_c/IVParts/IronVanguard.exe"
+          echo "parts installer: OK"
+          xvfb-run -a wine "IronVanguard_Setup_v${V}.exe" /S '/D=C:\IVFull'; wineserver -w || true
+          cmp "$WINEPREFIX/drive_c/IVFull/IronVanguard.pck" "$PCK"
+          echo "single-file installer: OK"
+          mkdir -p ../badtest && cp "IronVanguard_Setup_v${V}_Parts.exe" IronVanguard_v${V}_data.* ../badtest/
+          truncate -s -1000000 "../badtest/IronVanguard_v${V}_data.002"
+          (cd ../badtest && xvfb-run -a wine "IronVanguard_Setup_v${V}_Parts.exe" /S '/D=C:\IVBad'; wineserver -w) || true
+          test ! -f "$WINEPREFIX/drive_c/IVBad/IronVanguard.pck"
+          echo "broken part is rejected: OK"
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v$(tr -d ' \n' < tools/installer/VERSION)"
-          gh release create "$TAG" tools/installer/IronVanguard_Setup_*.exe \
-            --title "Iron Vanguard $TAG" \
-            --notes "Windows installer. Run the setup, then launch Iron Vanguard from the desktop shortcut. If Windows SmartScreen appears: More info -> Run anyway." \
-            || gh release upload "$TAG" tools/installer/IronVanguard_Setup_*.exe --clobber
+          gh release create "$TAG" release/* --title "Iron Vanguard $TAG" --notes-file tools/installer/RELEASE_NOTES.md \
+            || gh release upload "$TAG" release/* --clobber
+
+      - name: Verify uploaded files (download back and compare SHA256)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$(tr -d ' \n' < tools/installer/VERSION)"
+          mkdir -p verify && cd verify
+          gh release download "$TAG"
+          sha256sum -c SHA256SUMS.txt

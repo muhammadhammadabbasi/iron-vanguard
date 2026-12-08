@@ -1,10 +1,12 @@
-IRON VANGUARD  v0.2  -  Tactical stealth shooter
+IRON VANGUARD  v0.4  -  Tactical stealth shooter
 =================================================
 
-Missions in this build (1-3 of a 20-mission campaign):
+Missions in this build (1-5 of a 20-mission campaign):
   01 BLACKOUT      - HALO jump from a C-130, blow the radio mast, steal the laptop, helicopter extraction
   02 SILENT PASS   - Black Hawk insertion, mountain village, checkpoint, keycard, meet Lt. Rauf
   03 THE WATCHERS  - Hilltop radar station at dusk: shut down cameras, C4 the radar, extract
+  04 COLD STORAGE  - Supply depot: quartermaster keycard, records office, photograph the manifests
+  05 IRON RAIL     - Night rail yard: find wagon VK-4417, plant the tracker, escape before lockdown
 
 CONTROLS
   Move W A S D | Look Mouse | Fire / Aim Left / Right mouse | Reload R

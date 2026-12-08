@@ -26,7 +26,7 @@ VIAddVersionKey "LegalCopyright" "${APPNAME}"
 !define MUI_UNICON "icon.ico"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Welcome to ${APPNAME} Setup"
-!define MUI_WELCOMEPAGE_TEXT "This will install ${APPNAME} (v${VERSION}) on your computer: missions 1-3 of the campaign, with voice-over.$\r$\n$\r$\nA tactical stealth shooter. Parachute into enemy territory, sabotage, infiltrate, and get out alive.$\r$\n$\r$\nClick Next to continue."
+!define MUI_WELCOMEPAGE_TEXT "This will install ${APPNAME} (v${VERSION}) on your computer: missions 1-5 of the campaign, with voice-over.$\r$\n$\r$\nA tactical stealth shooter. Parachute into enemy territory, sabotage, infiltrate, and get out alive.$\r$\n$\r$\nClick Next to continue."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE}"
 !define MUI_FINISHPAGE_RUN_TEXT "Play ${APPNAME} now"
 !define MUI_FINISHPAGE_SHOWREADME "$INSTDIR\README.txt"

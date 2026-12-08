@@ -93,6 +93,10 @@ func run(m) -> void:
 			await _m2(p, ms)
 		3:
 			await _m3(p, ms)
+		4:
+			await _m4(p, ms)
+		5:
+			await _m5(p, ms)
 	_finish()
 
 
@@ -299,3 +303,100 @@ func _m3(p, ms) -> void:
 	_check(await _wait_until(func(): return ms.done, 10.0), "mission 3 complete")
 	await _wait(2.5)
 	await _shot("complete")
+
+
+func _use(p, it_pos: Vector3, from: Vector3, secs: float) -> void:
+	await _stand(p, from, it_pos)
+	await _hold("interact", secs)
+	await _wait(0.4)
+
+
+func _interactables(prefix: String) -> Array:
+	var out := []
+	for it in main.get_tree().get_nodes_in_group("interactable"):
+		if it.prompt.begins_with(prefix):
+			out.append(it)
+	return out
+
+
+func _m4(p, ms) -> void:
+	await _wait(3.0)
+	await _shot("start")
+	await _stand(p, ms.ground(Vector3(0, 0, 80)), ms.ground(Vector3(0, 0, 0)) + Vector3.UP * 3.0)
+	await _wait(0.8)
+	await _shot("depot")
+	await _combat_checks(p, ms, Vector3(0, 0, 40))
+	var door_pos: Vector3 = ms.ground(ms.RECORDS) + Vector3(0.6, 1.1, 5.4)
+	await _use(p, door_pos, ms.ground(ms.RECORDS) + Vector3(0.6, 0, 6.6), 2.0)
+	_check(not ms.door_open, "records office stays locked without the keycard")
+	var kp: Vector3 = ms.ground(Vector3(ms.QM.x, 0, ms.QM.z - 1.2)) + Vector3(0, 0.9, 0)
+	await _use(p, kp, ms.ground(Vector3(ms.QM.x, 0, ms.QM.z + 0.2)), 1.5)
+	_check(ms.has_key, "quartermaster keycard taken")
+	await _wait(0.8)
+	await _use(p, door_pos, ms.ground(ms.RECORDS) + Vector3(0.6, 0, 6.6), 2.0)
+	_check(ms.door_open, "records office unlocked")
+	await _wait(1.6)
+	await _stand(p, ms.ground(ms.RECORDS) + Vector3(0, 0, 3.0), ms.ground(ms.RECORDS) + Vector3(0, 1.4, -4.0))
+	await _wait(0.5)
+	await _shot("records_office")
+	var its := _interactables("Hold [E] to photograph")
+	_check(its.size() == 3, "three manifests to photograph (%d)" % its.size())
+	var c: Vector3 = ms.ground(ms.RECORDS)
+	for it in its:
+		var ip: Vector3 = it.global_position
+		var dir := Vector3(c.x - ip.x, 0, c.z - ip.z).normalized()
+		await _use(p, ip, Vector3(ip.x, c.y, ip.z) + dir * 1.0, 2.0)
+	_check(ms.photos == 3 and ms.photos_done, "all manifests photographed (%d)" % ms.photos)
+	await _wait(1.0)
+	_check(ms.extraction_called, "extraction called")
+	_check(await _wait_until(func(): return ms.heli_ready, 40.0), "helicopter landed")
+	await _stand(p, ms.ground(ms.LZ) + Vector3(-14, 0, 12), ms.heli.global_position + Vector3.UP * 2.0)
+	await _shot("helicopter")
+	await _stand(p, ms.heli.global_position + ms.heli.global_transform.basis.x * 2.6, ms.heli.global_position)
+	await _hold("interact", 1.0)
+	_check(await _wait_until(func(): return ms.done, 10.0), "mission 4 complete")
+
+
+func _m5(p, ms) -> void:
+	await _wait(3.0)
+	await _shot("start")
+	await _stand(p, ms.ground(Vector3(-40, 0, 60)), ms.ground(Vector3(0, 0, 0)) + Vector3.UP * 3.0)
+	await _wait(0.8)
+	await _shot("yard")
+	_check(ms.wagons.size() == 6 and ms.target_wagon != null, "train with 6 wagons built")
+	await _combat_checks(p, ms, Vector3(-20, 0, 40))
+	var w0: Node3D = ms.wagons[0]
+	await _stand(p, w0.global_position + Vector3(0, 0, 4.0), w0.global_position + Vector3.UP * 2.0)
+	await _wait(0.6)
+	_check(w0.has_meta("checked"), "wrong wagon recognised")
+	await _shot("wagon_plate")
+	var tp: Vector3 = ms.tracker_it.global_position
+	await _use(p, tp, Vector3(tp.x, ms.h(tp.x, tp.z), tp.z + 1.2), 3.0)
+	_check(ms.planted, "tracker planted on " + ms.TARGET)
+	_check(ms.found, "target wagon recognised")
+	await _wait(1.0)
+	_check(main.hud.timer_lbl.visible, "lockdown timer shown")
+	await _shot("tracker")
+	# lockdown failure + retry
+	ms.lockdown = 1.0
+	await _wait(3.5)
+	_check(p.dead, "lockdown fails the mission")
+	_check(main.hud.panel_root != null, "failed screen after lockdown")
+	await _shot("lockdown_failed")
+	main._retry()
+	await _wait(0.6)
+	_check(not p.dead and ms.lockdown > 90.0, "retry restarts the escape (%.0f s)" % ms.lockdown)
+	p.god = true
+	for e in main.get_tree().get_nodes_in_group("enemy"):
+		e.forget()
+	_check(await _wait_until(func(): return ms.train_moving, 25.0), "train departs")
+	await _wait(4.0)
+	await _stand(p, ms.ground(Vector3(60, 0, 30)), ms.train.global_position + Vector3(60, 2, 0))
+	await _shot("train_leaving")
+	_check(ms.train.position.x > 5.0, "train is moving (x %.0f)" % ms.train.position.x)
+	await _stand(p, ms.ground(ms.EXIT) + Vector3(-6, 0, 0), ms.ground(ms.EXIT) + Vector3(4, 1, 0))
+	Input.action_press("move_forward")
+	await _wait(1.5)
+	Input.action_release("move_forward")
+	_check(await _wait_until(func(): return ms.escaped, 6.0), "escaped through the culvert")
+	_check(await _wait_until(func(): return ms.done, 30.0), "mission 5 complete")
