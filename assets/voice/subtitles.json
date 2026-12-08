@@ -258,5 +258,109 @@
  "enemy2_lost": {
   "speaker": "enemy2",
   "text": "Where did he go?"
+ },
+ "m4_intro_1": {
+  "speaker": "malik",
+  "text": "Vanguard One, you're at the Ostrava supply depot. Every crate the Red Jackals move in this valley passes through here."
+ },
+ "m4_intro_2": {
+  "speaker": "kade",
+  "text": "Lot of containers. Lot of guards. What am I looking for?"
+ },
+ "m4_intro_3": {
+  "speaker": "malik",
+  "text": "The shipping manifests. They're locked in the records office. The quartermaster's keycard opens it. He works out of the cabin by the north warehouse."
+ },
+ "m4_cam_hint": {
+  "speaker": "malik",
+  "text": "Cameras on the loading yard. Stay out of their sight, or shoot them out quietly."
+ },
+ "m4_key": {
+  "speaker": "kade",
+  "text": "Got the quartermaster's keycard."
+ },
+ "m4_key_ok": {
+  "speaker": "malik",
+  "text": "Good. The records office is the concrete building in the middle of the yard."
+ },
+ "m4_door": {
+  "speaker": "kade",
+  "text": "I'm in. Looks like a lot of paperwork."
+ },
+ "m4_door_ok": {
+  "speaker": "malik",
+  "text": "Photograph the manifests. All of them. Use the camera on your watch."
+ },
+ "m4_photo_1": {
+  "speaker": "kade",
+  "text": "First manifest. Fuel and ammunition. Nothing special."
+ },
+ "m4_photo_2": {
+  "speaker": "kade",
+  "text": "Second one. Crates marked fragile, sealed by the army."
+ },
+ "m4_photo_3": {
+  "speaker": "kade",
+  "text": "Malik. This one lists four warhead casings. Shipped by rail, tomorrow night."
+ },
+ "m4_photos_ok": {
+  "speaker": "malik",
+  "text": "Four warheads. God help us. Send them over and get out of there. Raven is on the way."
+ },
+ "m4_raven": {
+  "speaker": "raven",
+  "text": "Raven two six, wheels down at the south field. Come on, Vanguard."
+ },
+ "m4_end": {
+  "speaker": "malik",
+  "text": "The casings go to the Iron Rail yard. If that train leaves without a tracker, we lose them."
+ },
+ "m5_intro_1": {
+  "speaker": "malik",
+  "text": "Vanguard One, this is the Iron Rail yard. The warhead train leaves at midnight."
+ },
+ "m5_intro_2": {
+  "speaker": "kade",
+  "text": "Which wagon?"
+ },
+ "m5_intro_3": {
+  "speaker": "malik",
+  "text": "The manifest says wagon V K four four one seven. Find it, plant the tracker, and get out before the train rolls."
+ },
+ "m5_floodlights": {
+  "speaker": "malik",
+  "text": "Floodlights and guards on every track. The signal tower has a clear view of the yard. Careful."
+ },
+ "m5_wrong": {
+  "speaker": "kade",
+  "text": "Wrong number. Keep looking."
+ },
+ "m5_found": {
+  "speaker": "kade",
+  "text": "Four four one seven. Crates with army seals inside. This is it."
+ },
+ "m5_planted": {
+  "speaker": "kade",
+  "text": "Tracker is on. Green light."
+ },
+ "m5_planted_ok": {
+  "speaker": "malik",
+  "text": "We have the signal. The engine is starting. They lock the yard when the train leaves. Get to the east culvert, now."
+ },
+ "m5_train_go": {
+  "speaker": "malik",
+  "text": "The train is moving! Go, go!"
+ },
+ "m5_hurry": {
+  "speaker": "malik",
+  "text": "Thirty seconds until lockdown!"
+ },
+ "m5_out": {
+  "speaker": "kade",
+  "text": "I'm out. Train's gone east."
+ },
+ "m5_end": {
+  "speaker": "malik",
+  "text": "Tracker is strong. We'll follow it all the way. Good work, Kade. Get some rest."
  }
 }
