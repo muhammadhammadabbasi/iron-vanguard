@@ -162,7 +162,7 @@ func _wagon(pos: Vector3, kind: String, plate: String, parent: Node = null) -> N
 			var l := Label3D.new()
 			l.text = plate
 			l.font_size = 96
-			l.pixel_size = 0.006
+			l.pixel_size = 0.0045
 			l.outline_size = 18
 			l.modulate = Color(1.0, 0.92, 0.55)
 			l.shaded = false
@@ -179,7 +179,7 @@ func _build_train() -> void:
 	train.position = Vector3.ZERO
 	var x := -58.0
 	# locomotive at the east end (heads out east)
-	var loco_pos := Vector3(x + 7 * 15.5 + 2.0, 0, TRAIN_Z)
+	var loco_pos := Vector3(x + (PLATES.size() - 1) * 15.5 + 16.6, 0, TRAIN_Z)
 	if Models.has("locomotive"):
 		var loco := Models.make_static("locomotive", "box")
 		train.add_child(loco)

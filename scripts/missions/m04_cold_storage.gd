@@ -26,7 +26,7 @@ var cameras: Array = []
 func _build_level() -> void:
 	map_center = Vector3(0, 0, 90)
 	map_size = 500.0
-	atmosphere("overcast_soil_puresky", Vector3(-38, 140, 0), Color(0.92, 0.94, 1.0), 1.15, Color(0.62, 0.66, 0.7), 0.0011, 1.05, 0.95)
+	atmosphere("overcast_soil_puresky", Vector3(-38, 140, 0), Color(0.92, 0.94, 1.0), 1.15, Color(0.62, 0.66, 0.7), 0.0006, 1.0, 0.9)
 	make_terrain({
 		"amplitude": 6.0, "rim_start": 320.0, "rim_height": 100.0, "seed_value": 44,
 		"layer_low": "dirt", "layer_mid": "gravel", "layer_rock": "rocky_terrain_02",
@@ -111,8 +111,11 @@ func _depot() -> void:
 	Geo.solid_box(nav, Vector3(1.2, 1.8, 0.6), cab + Vector3(0, 1.0, 0), Fx.pbr("metal_plate", 0.5, Color(0.36, 0.42, 0.4)))
 	var board := house_point(records_node, Vector3(0, 0, -4.3))
 	Geo.mesh_box(nav, Vector3(2.4, 1.3, 0.05), board + Vector3(0, 1.7, 0), Fx.mats["concrete_dark"])
+	var paper := StandardMaterial3D.new()
+	paper.albedo_color = Color(0.86, 0.84, 0.76)
+	paper.roughness = 0.9
 	for i in 6:
-		Geo.mesh_box(nav, Vector3(0.3, 0.4, 0.01), board + Vector3(-0.9 + (i % 3) * 0.9, 1.95 - (i / 3) * 0.55, 0.03), Fx.mats["paper"] if Fx.mats.has("paper") else Fx.mats["screen"])
+		Geo.mesh_box(nav, Vector3(0.3, 0.4, 0.01), board + Vector3(-0.9 + (i % 3) * 0.9, 1.95 - (i / 3) * 0.55, 0.03), paper)
 	# yard dressing
 	for p in [Vector3(-20, 0, 30), Vector3(20, 0, 30), Vector3(0, 0, -20), Vector3(-40, 0, 4), Vector3(40, 0, 4), Vector3(0, 0, 52)]:
 		place("lamp", p.x, p.z, 0.0, "box")

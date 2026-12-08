@@ -47,6 +47,7 @@ const DEFS := {
 	"forklift": {"path": SF + "forklift_low_poly_8ab650/forklift_low_poly.glb", "size": 3.3, "axis": "length", "anchor": "bottom"},
 	"water_tower": {"path": SF + "water_tower_1c2f86/water_tower.glb", "size": 14.0, "axis": "height", "anchor": "bottom"},
 	"warehouse": {"path": SF + "warehouse_fbx_model_free_daa7fd/warehouse_fbx_model_free.glb", "size": 30.0, "axis": "length", "anchor": "bottom"},
+	"locomotive": {"path": SF + "locomotive_d89f7d/locomotive.glb", "size": 17.0, "axis": "length", "anchor": "bottom"},
 	"boxcar": {"path": SF + "railway_boxcar_freight_wagon_detailed_3d_model_6cede4/railway_boxcar_freight_wagon_detailed_3d_model.glb", "size": 14.5, "axis": "length", "anchor": "bottom"},
 	"flatcar": {"path": SF + "train_flatcar_d75522/train_flatcar.glb", "size": 14.5, "axis": "length", "anchor": "bottom"},
 	"barrier": {"path": SF + "jersey_barrier_b52246/jersey_barrier.glb", "size": 2.0, "axis": "length", "anchor": "bottom"},
