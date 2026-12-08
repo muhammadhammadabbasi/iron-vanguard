@@ -201,6 +201,8 @@ var notify_lbl: Label
 var notify_t := 0.0
 var alarm_lbl: Label
 var alt_lbl: Label
+var timer_lbl: Label
+var fail_reason := ""
 var scope: ScopeOverlay
 var binoc: BinocOverlay
 var binoc_lbl: Label
@@ -271,6 +273,11 @@ func setup(p, m) -> void:
 	UI.place(alt_lbl, Control.PRESET_CENTER_TOP, -400, 130, 400, 200)
 	alt_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(alt_lbl)
+	timer_lbl = UI.label("", 30, Color(1.0, 0.85, 0.3), true, UI.heavy_font(4, 0.6))
+	UI.place(timer_lbl, Control.PRESET_CENTER_TOP, -200, 54, 200, 92)
+	timer_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	timer_lbl.visible = false
+	root.add_child(timer_lbl)
 	for i in 2:
 		var bar := ColorRect.new()
 		bar.color = Color(0, 0, 0)
@@ -702,10 +709,23 @@ func show_pause(on: bool) -> void:
 			["QUIT TO MAIN MENU", menu_pressed], ["EXIT GAME", quit_pressed]])
 
 
+## Countdown shown at the top of the screen. Pass a negative value to hide it.
+func set_timer(secs: float, label := "") -> void:
+	if secs < 0.0:
+		timer_lbl.visible = false
+		return
+	timer_lbl.visible = true
+	var s := int(ceil(secs))
+	timer_lbl.text = "%s%d:%02d" % [(label + "  ") if label != "" else "", s / 60, s % 60]
+	timer_lbl.add_theme_color_override("font_color", Color(1.0, 0.25, 0.2) if secs < 20.0 else Color(1.0, 0.85, 0.3))
+
+
 func show_fail() -> void:
 	clear_panel()
 	root.visible = false
-	_panel("MISSION FAILED", "Vanguard One is down.\n\nTIP: " + str(TIPS.pick_random()), [
+	var why := fail_reason if fail_reason != "" else "Vanguard One is down."
+	fail_reason = ""
+	_panel("MISSION FAILED", why + "\n\nTIP: " + str(TIPS.pick_random()), [
 		["RETRY FROM CHECKPOINT", retry_pressed], ["RESTART MISSION", restart_pressed], ["MAIN MENU", menu_pressed]],
 		Color(0.9, 0.25, 0.2))
 
