@@ -60,3 +60,12 @@ search office desk | max 8000
 search keycard | max 3000
 search c4 explosive | max 5000
 search binoculars | max 8000
+
+# Mission 4 (Cold Storage) and Mission 5 (Iron Rail)
+search diesel locomotive | max 60000
+search freight train boxcar | max 30000
+search train flatcar | max 30000
+search railway track | max 10000
+search industrial warehouse | max 60000
+search forklift | max 20000
+search water tower | max 25000
