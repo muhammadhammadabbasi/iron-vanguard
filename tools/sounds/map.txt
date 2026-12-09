@@ -1,7 +1,7 @@
 # <game sound id> = <file in the library> | <max seconds> | <extra ffmpeg filter>
 # Free Firearm Sound Library (CC0) - real recordings
-ak_shot = Prepared SFX Library/AK-47/C_27P.wav | 0.42
-enemy_shot = Prepared SFX Library/AK-47/C_31P.wav | 0.42
+ak_shot = Prepared SFX Library/AK-47/C_27P.wav | 0.32
+enemy_shot = Prepared SFX Library/AK-47/C_31P.wav | 0.32
 rifle_shot = Prepared SFX Library/AR-15/D_24P.wav | 0.55
 sniper_shot = Prepared SFX Library/Mosin Nagant/M_21P.wav | 1.6
 smg_shot = Prepared SFX Library/PPSh/P_16P.wav | 1.0
