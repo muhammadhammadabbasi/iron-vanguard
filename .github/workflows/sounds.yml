@@ -1,0 +1,47 @@
+name: Weapon sounds
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "tools/sounds/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sounds
+  cancel-in-progress: false
+
+jobs:
+  sounds:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg p7zip-full
+
+      - name: Download the Free Firearm Sound Library (CC0, OpenGameArt)
+        run: |
+          mkdir -p /tmp/lib && cd /tmp/lib
+          curl -fsSL -o lib.7z "https://opengameart.org/sites/default/files/Prepared%20SFX%20Library.7z"
+          7z x -y lib.7z > /dev/null
+          find . -type f \( -iname '*.wav' -o -iname '*.ogg' -o -iname '*.mp3' -o -iname '*.flac' \) | sed 's|^\./||' | sort > "$GITHUB_WORKSPACE/tools/sounds/listing.txt"
+          wc -l "$GITHUB_WORKSPACE/tools/sounds/listing.txt"
+
+      - name: Convert the picked sounds
+        run: python3 tools/sounds/pick.py /tmp/lib
+
+      - name: Commit
+        run: |
+          git config user.name "sound-bot"
+          git config user.email "sound-bot@users.noreply.github.com"
+          git add -A assets/sfx tools/sounds/listing.txt
+          if git diff --cached --quiet; then
+            echo "nothing new"
+          else
+            git commit -m "Weapon sounds from the Free Firearm Sound Library (CC0)"
+            git pull --rebase
+            git push
+          fi

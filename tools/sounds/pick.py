@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""Converts chosen files from the Free Firearm Sound Library (CC0) into game sounds.
+map.txt lines:  <game sound id> = <path inside the library>   (paths from listing.txt)"""
+import os, subprocess, sys
+
+lib = sys.argv[1]
+here = os.path.dirname(os.path.abspath(__file__))
+out = os.path.join(here, "..", "..", "assets", "sfx")
+os.makedirs(out, exist_ok=True)
+mp = os.path.join(here, "map.txt")
+if not os.path.exists(mp):
+    sys.exit(0)
+for line in open(mp, encoding="utf-8"):
+    line = line.strip()
+    if not line or line.startswith("#") or "=" not in line:
+        continue
+    sid, src = [x.strip() for x in line.split("=", 1)]
+    trim = None
+    if "|" in src:
+        src, trim = [x.strip() for x in src.split("|", 1)]
+    path = os.path.join(lib, src)
+    if not os.path.exists(path):
+        print("MISSING", src)
+        continue
+    af = "silenceremove=start_periods=1:start_threshold=-50dB,loudnorm=I=-12:TP=-1.0"
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-ac", "1", "-ar", "44100", "-af", af]
+    if trim:
+        cmd += ["-t", trim]
+    cmd += ["-c:a", "libvorbis", "-q:a", "6", os.path.join(out, sid + ".ogg")]
+    subprocess.run(cmd, check=True)
+    print("OK", sid, "<-", src)
