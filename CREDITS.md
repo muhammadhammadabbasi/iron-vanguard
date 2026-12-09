@@ -56,3 +56,8 @@ Textures, skies and props: Poly Haven (CC0).
 - **Forklift low poly** by Ricardo Sanchez - CC Attribution - https://sketchfab.com/3d-models/8ab650b3982243f8b661142de50f79c9
 - **water tower** by Lora - CC Attribution - https://sketchfab.com/3d-models/1c2f86dc8f794c85a91706d401d104db
 - **Locomotive** by yanix - CC Attribution - https://sketchfab.com/3d-models/d89f7d5a37ef43119e7b6c37b41c69cb
+
+## Weapon sounds (CC0)
+- Gunshots: *The Free Firearm Sound Library* (AK-47, AR-15, Mosin-Nagant, Ruger Mark III, PPSh recordings) - CC0, via OpenGameArt: https://opengameart.org/content/the-free-firearm-sound-library
+- Rifle and bolt reloads: "Gun reload sounds" by SpringySpringo - CC0: https://opengameart.org/content/gun-reload-sounds
+- Pistol reload: "Handgun Reload Sound Effect" by zer0_sol - CC0: https://opengameart.org/content/handgun-reload-sound-effect
