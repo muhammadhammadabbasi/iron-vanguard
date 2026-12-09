@@ -1,4 +1,4 @@
-IRON VANGUARD  v0.4  -  Tactical stealth shooter
+IRON VANGUARD  v0.5  -  Tactical stealth shooter
 =================================================
 
 Missions in this build (1-5 of a 20-mission campaign):

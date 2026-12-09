@@ -346,11 +346,12 @@ func _alarm_behaviour(p, ms) -> void:
 	var en2: Array = main.get_tree().get_nodes_in_group("enemy")
 	var d1 := 0.0
 	var alerted := 0
-	for e in en2:
+	for e in en:
 		d1 += e.global_position.distance_to(p.global_position)
+	for e in en2:
 		if e.alerted:
 			alerted += 1
-	d1 /= en2.size()
+	d1 /= en.size()   # the original guards only (reinforcements arrive from the roads)
 	_check(alerted >= en.size() - 2, "alarm puts every guard on alert patrol (%d/%d)" % [alerted, en2.size()])
 	_check(d1 > d0 - 15.0, "guards don't converge on the hidden player (mean dist %.0f -> %.0f m)" % [d0, d1])
 	_check(ms.alarm.spawned <= 4, "reinforcements are limited (%d)" % ms.alarm.spawned)
