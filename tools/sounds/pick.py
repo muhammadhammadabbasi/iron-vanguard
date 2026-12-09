@@ -15,14 +15,15 @@ for line in open(mp, encoding="utf-8"):
     if not line or line.startswith("#") or "=" not in line:
         continue
     sid, src = [x.strip() for x in line.split("=", 1)]
-    trim = None
-    if "|" in src:
-        src, trim = [x.strip() for x in src.split("|", 1)]
+    parts = [x.strip() for x in src.split("|")]
+    src = parts[0]
+    trim = parts[1] if len(parts) > 1 and parts[1] else None
+    extra = parts[2] if len(parts) > 2 else ""
     path = os.path.join(lib, src)
     if not os.path.exists(path):
         print("MISSING", src)
         continue
-    af = "silenceremove=start_periods=1:start_threshold=-50dB,loudnorm=I=-12:TP=-1.0"
+    af = "silenceremove=start_periods=1:start_threshold=-50dB," + (extra + "," if extra else "") + "loudnorm=I=-12:TP=-1.0"
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-ac", "1", "-ar", "44100", "-af", af]
     if trim:
         cmd += ["-t", trim]

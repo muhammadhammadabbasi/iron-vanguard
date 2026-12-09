@@ -30,6 +30,15 @@ jobs:
           find . -type f \( -iname '*.wav' -o -iname '*.ogg' -o -iname '*.mp3' -o -iname '*.flac' \) | sed 's|^\./||' | sort > "$GITHUB_WORKSPACE/tools/sounds/listing.txt"
           wc -l "$GITHUB_WORKSPACE/tools/sounds/listing.txt"
 
+      - name: Download extra CC0 sounds (reloads)
+        run: |
+          mkdir -p /tmp/lib/extra
+          grep -v '^#' tools/sounds/extra.txt | while read -r url name; do
+            [ -z "$url" ] && continue
+            curl -fsSL -o "/tmp/lib/extra/$name" "$url" && echo "got $name" || echo "FAILED $url"
+          done
+          ls -la /tmp/lib/extra
+
       - name: Convert the picked sounds
         run: python3 tools/sounds/pick.py /tmp/lib
 

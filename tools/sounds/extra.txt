@@ -1,0 +1,4 @@
+# extra CC0 sounds from OpenGameArt: <url> <save as>
+https://opengameart.org/sites/default/files/assaultriflereload1.wav assaultriflereload1.wav
+https://opengameart.org/sites/default/files/gunreload1.wav gunreload1.wav
+https://opengameart.org/sites/default/files/reload.wav handgun_reload.wav
