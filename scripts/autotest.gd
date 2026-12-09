@@ -451,6 +451,8 @@ func _probe(p, ms) -> void:
 		await _wait_until(func(): return ms.step == 1, 30.0)
 		await _wait(1.0)
 		await _shot("landed")
+		if "--rideonly" in OS.get_cmdline_user_args():
+			return
 	if mid == 1:
 		for i in 4:
 			await _wait(2.5)

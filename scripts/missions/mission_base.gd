@@ -630,10 +630,10 @@ func _board() -> void:
 
 ## Camera shots around a helicopter, in its yaw-only local space: [camera position, look-at point].
 const CINE_SHOTS := [
-	[Vector3(8.5, 1.4, -3.0), Vector3(1.2, 1.4, -0.4)],     # side-on: Kade in the open door
+	[Vector3(8.5, 1.6, -4.5), Vector3(1.0, 1.5, -2.3)],     # side-on: Kade in the open door
 	[Vector3(3.0, 5.5, 24.0), Vector3(0.0, 1.0, -8.0)],     # chase from behind
 	[Vector3(-8.0, -1.0, -17.0), Vector3(0.0, 1.8, 0.0)],   # low front three-quarter
-	[Vector3(3.4, 2.6, 2.2), Vector3(14.0, -4.0, -10.0)],   # over Kade's shoulder, out of the door
+	[Vector3(3.2, 2.7, -0.4), Vector3(14.0, -4.0, -12.0)],   # over Kade's shoulder, out of the door
 ]
 var cine_cam: Camera3D
 var cine_target: Node3D

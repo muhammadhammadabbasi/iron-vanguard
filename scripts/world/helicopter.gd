@@ -105,4 +105,4 @@ func take_off(to: Vector3, time := 14.0) -> Tween:
 
 ## Where a passenger sits: the open right-side cabin door (local space, forward -Z).
 func door_spot() -> Vector3:
-	return Vector3(1.35, 0.55, -0.4)
+	return Vector3(1.05, 0.6, -2.3)
