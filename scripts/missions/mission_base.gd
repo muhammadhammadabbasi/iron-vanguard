@@ -102,6 +102,7 @@ func _process(delta: float) -> void:
 	t += delta
 	_dialogue(delta)
 	_step(delta)
+	_cine_update(delta)
 	_safety_net()
 	_air_clarity()
 	if player != null and not player.dead:
@@ -472,9 +473,14 @@ func spawn_enemy(pos: Vector3, look := Vector3.ZERO, patrol := [], stationary :=
 
 
 func _spawn_reinforcement(pos: Vector3) -> void:
-	var e = spawn_enemy(pos, Vector3.ZERO, [], false, ["reinforcement"])
-	if player != null:
-		e.rush_to(player.global_position)
+	# they patrol between the alarm panels (the heart of the base), they don't chase the player
+	var pts: Array = []
+	for pnl in alarm.panels:
+		if is_instance_valid(pnl):
+			pts.append(pnl.global_position + Vector3(randf_range(-6, 6), 0, randf_range(-6, 6)))
+	pts.append(pos)
+	var e = spawn_enemy(pos, Vector3.ZERO, pts, false, ["reinforcement"])
+	e.alarm_patrol()
 
 
 func _on_enemy_died(_e) -> void:
@@ -612,10 +618,57 @@ func call_extraction(lz: Vector3, from: Vector3, yaw: float, raven_line: String)
 func _board() -> void:
 	if done:
 		return
-	player.ride(heli, Vector3(1.1, 1.3, 0.6))
-	heli.take_off(heli.global_position + Vector3(0, 60, 0) - heli.global_transform.basis.z * 240.0, 16.0)
+	player.ride(heli, heli.door_spot(), true, -PI / 2.0)
+	ride_cinematic(heli)
+	hud.cinematic(true)
+	heli.take_off(heli.global_position + Vector3(0, 70, 0) - heli.global_transform.basis.z * 300.0, 16.0)
 	hud.set_marker(null)
-	get_tree().create_timer(4.5, false).timeout.connect(finish)
+	get_tree().create_timer(9.0, false).timeout.connect(finish)
+
+
+# ---------------------------------------------------------------- helicopter ride cinematic
+
+## Camera shots around a helicopter, in its yaw-only local space: [camera position, look-at point].
+const CINE_SHOTS := [
+	[Vector3(8.5, 1.4, -3.0), Vector3(1.2, 1.4, -0.4)],     # side-on: Kade in the open door
+	[Vector3(3.0, 5.5, 24.0), Vector3(0.0, 1.0, -8.0)],     # chase from behind
+	[Vector3(-8.0, -1.0, -17.0), Vector3(0.0, 1.8, 0.0)],   # low front three-quarter
+	[Vector3(3.4, 2.6, 2.2), Vector3(14.0, -4.0, -10.0)],   # over Kade's shoulder, out of the door
+]
+var cine_cam: Camera3D
+var cine_target: Node3D
+var cine_t := 0.0
+
+
+func ride_cinematic(target: Node3D, on := true) -> void:
+	if on:
+		if cine_cam == null:
+			cine_cam = Camera3D.new()
+			cine_cam.fov = 60.0
+			cine_cam.far = 6000.0
+			add_child(cine_cam)
+		cine_target = target
+		cine_t = 0.0
+		_cine_update(0.0)
+		cine_cam.current = true
+	else:
+		cine_target = null
+		if cine_cam != null:
+			cine_cam.current = false
+		player.cam.current = true
+
+
+func _cine_update(delta: float) -> void:
+	if cine_target == null or not is_instance_valid(cine_target) or cine_cam == null:
+		return
+	cine_t += delta
+	var shot: Array = CINE_SHOTS[int(cine_t / 4.5) % CINE_SHOTS.size()]
+	var xf := Transform3D(Basis(Vector3.UP, cine_target.global_rotation.y), cine_target.global_position)
+	var drift := Vector3(sin(cine_t * 0.4), sin(cine_t * 0.3) * 0.5, 0.0) * 0.6
+	var pos: Vector3 = xf * (shot[0] + drift)
+	pos.y = maxf(pos.y, h(pos.x, pos.z) + 1.0)
+	cine_cam.global_position = pos
+	cine_cam.look_at(xf * shot[1], Vector3.UP)
 
 
 func finish() -> void:

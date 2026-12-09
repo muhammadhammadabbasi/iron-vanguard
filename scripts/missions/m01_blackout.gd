@@ -77,7 +77,7 @@ func _outpost() -> void:
 	place("sandbags", 4.5, 31.0, 0.0, "box")
 	place("watchtower", -35.0, -31.0, 0.6, "trimesh")
 	place("watchtower", 35.0, 31.0, -2.5, "trimesh")
-	mast_node = place("radio_tower", MAST.x, MAST.z, 0.0, "trimesh")
+	mast_node = place("radio_tower", MAST.x, MAST.z, 0.0, "trimesh", -1.72)   # its concrete pad sits 1.72 m up in the model
 	house(OFFICE, Vector3(11, 3.2, 8), [["s", -2.0, 1.6, 0.0, 2.3], ["s", 2.8, 1.6, 1.0, 2.1], ["e", 0.0, 1.6, 1.0, 2.1], ["w", 0.0, 1.6, 1.0, 2.1]], "painted_plaster_wall", "flat")
 	place("table", OFFICE.x + 2.5, OFFICE.z - 2.4, 0.0, "box", 0.12)
 	place("chair", OFFICE.x + 2.5, OFFICE.z - 1.6, PI, "box", 0.12)
@@ -171,7 +171,7 @@ func _build_plane() -> void:
 	plane = Node3D.new()
 	add_child(plane)
 	plane_model = Models.make("c130")
-	plane_model.rotation.y = PI    # model nose points +Z; our plane flies along -Z
+	plane_model.rotation.y = deg_to_rad(232.85)    # the model file is yawed ~53 deg (nose at -53 deg from +Z); turn the nose to -Z
 	plane.add_child(plane_model)
 	# cargo bay interior (local space: forward -Z, ramp at +Z)
 	bay = Node3D.new()
@@ -240,7 +240,7 @@ func _set_inside(inside: bool) -> void:
 
 
 func start() -> void:
-	player.give_loadout(["knife", "m9", "m4"], "m4")
+	player.give_loadout(["knife", "m9", "m4", "svd"], "m4")
 	player.grenades = 3
 	player.medkits = 2
 	player.controls_enabled = false
@@ -273,7 +273,7 @@ func _update_plane(delta: float) -> void:
 	var tangent := Vector3(-sin(plane_ang), 0, cos(plane_ang))
 	plane.global_position = pos
 	plane.look_at(pos + tangent, Vector3.UP)
-	plane.rotate_object_local(Vector3.FORWARD, -0.12)   # gentle bank into the turn
+	plane.rotate_object_local(Vector3.FORWARD, 0.2)   # bank into the (right-hand) turn
 
 
 func _green_light() -> void:
@@ -355,12 +355,12 @@ func _on_landed() -> void:
 	next_step(2)
 	say(["m1_landed", "m1_mast_hint"])
 	_update_objective()
-	interact(ground(MAST) + Vector3(7.0, 1.0, 0.0), "Hold [E] to plant C4 on the radio mast", "PLANTING C4...", 3.0, _on_mast_c4, 3.0)
+	interact(ground(MAST) + Vector3(6.4, 1.0, 0.0), "Hold [E] to plant C4 on the radio mast", "PLANTING C4...", 3.0, _on_mast_c4, 3.2)
 
 
 func _update_objective() -> void:
 	if not mast_done:
-		objective("Destroy the radio mast", ground(MAST) + Vector3(7.0, 2.0, 0.0))
+		objective("Destroy the radio mast", ground(MAST) + Vector3(6.4, 1.6, 0.0))
 	elif not laptop_done:
 		objective("Find the commander's laptop", ground(OFFICE) + Vector3.UP * 2.0)
 
@@ -369,7 +369,7 @@ func _on_mast_c4() -> void:
 	mast_planted = true
 	say(["m1_c4_set"])
 	hud.notify("C4 PLANTED  -  GET CLEAR")
-	plant_c4(ground(MAST) + Vector3(6.2, 0.2, 0.0), 8.0, _on_mast_blown)
+	plant_c4(ground(MAST) + Vector3(5.9, 0.3, 0.0), 8.0, _on_mast_blown)
 
 
 func _on_mast_blown() -> void:

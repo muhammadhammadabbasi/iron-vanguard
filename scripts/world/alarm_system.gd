@@ -1,6 +1,7 @@
 extends Node3D
-## Base alarm. Enemies who spot the player run to the nearest alarm panel. When raised: siren, every enemy
-## hunts the player, and (if the radio link is still up) reinforcements arrive in waves.
+## Base alarm. Enemies who spot the player run to the nearest alarm panel. When raised: siren, every guard
+## comes out on brisk patrols (they shoot when they see the player, they don't hunt him), and if the radio
+## link is still up ONE truck-load of reinforcements arrives and patrols the base.
 ## Destroying every panel silences it; destroying the radio mast stops reinforcements.
 
 signal alarm_raised
@@ -11,9 +12,9 @@ var someone_running := false
 var radio_up := true
 var panels: Array = []
 var reinforcement_points: Array = []
-var reinforcement_size := 3
+var reinforcement_size := 4
 var reinforcement_interval := 40.0
-var max_reinforcements := 9
+var max_reinforcements := 4
 var spawned := 0
 var spawn_fn: Callable
 var _timer := 0.0
@@ -60,9 +61,7 @@ func raise(_by: Vector3) -> void:
 	someone_running = false
 	siren.play()
 	_timer = 12.0
-	var pl = get_tree().get_first_node_in_group("player")
-	if pl != null:
-		get_tree().call_group("enemy", "alarm_alert", pl.global_position)
+	get_tree().call_group("enemy", "alarm_patrol")
 	alarm_raised.emit()
 
 

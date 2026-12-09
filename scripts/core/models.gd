@@ -16,11 +16,11 @@ const PH := "res://assets/polyhaven/models/"
 ## anchor = "bottom" (feet on y=0, centred in xz) or "center"
 const DEFS := {
 	# --- weapons (muzzle along +X in the source files) ---
-	"m4": {"path": SF + "low_poly_m4a1_8cab1c/low_poly_m4a1.glb", "size": 0.84, "axis": "length", "anchor": "center", "fwd": -PI / 2.0},
-	"ak": {"path": SF + "low_poly_akm_849b7c/low_poly_akm.glb", "size": 0.88, "axis": "length", "anchor": "center", "fwd": -PI / 2.0},
-	"svd": {"path": SF + "low_poly_svd_dragunov_fe40c5/low_poly_svd_dragunov.glb", "size": 1.22, "axis": "length", "anchor": "center", "fwd": -PI / 2.0},
+	"m4": {"path": SF + "low_poly_m4a1_8cab1c/low_poly_m4a1.glb", "size": 0.84, "axis": "length", "anchor": "center", "fwd": PI / 2.0},
+	"ak": {"path": SF + "low_poly_akm_849b7c/low_poly_akm.glb", "size": 0.88, "axis": "length", "anchor": "center", "fwd": PI / 2.0},
+	"svd": {"path": SF + "low_poly_svd_dragunov_fe40c5/low_poly_svd_dragunov.glb", "size": 1.22, "axis": "length", "anchor": "center", "fwd": PI / 2.0},
 	"m9": {"path": SF + "beretta_pistol_f4dd70/beretta_pistol.glb", "size": 0.217, "axis": "length", "anchor": "center", "fwd": -PI / 2.0},
-	"knife": {"path": SF + "combat_knife_48e00d/combat_knife.glb", "size": 0.30, "axis": "length", "anchor": "center", "fwd": -PI / 2.0},
+	"knife": {"path": SF + "combat_knife_48e00d/combat_knife.glb", "size": 0.30, "axis": "length", "anchor": "center", "fwd": PI / 2.0},
 	"grenade": {"path": SF + "grenade_m67_happy_or_sad_grunge_pass_dcfc56/grenade_m67_happy_or_sad_grunge_pass.glb", "size": 0.09, "axis": "height", "anchor": "center", "tint": Color(0.22, 0.25, 0.16)},
 	"binoculars": {"path": SF + "binoculars_8_ussr_1935_063c8a/binoculars_8_ussr_1935.glb", "size": 0.18, "axis": "length", "anchor": "center"},
 	"c4": {"path": SF + "simple_old_c4_43d3b6/simple_old_c4.glb", "size": 0.22, "axis": "max", "anchor": "bottom"},

@@ -77,7 +77,11 @@ func _physics_process(delta: float) -> void:
 			var alarm = get_tree().get_first_node_in_group("alarm_system")
 			if alarm != null:
 				alarm.raise(global_position)
-			get_tree().call_group("enemy", "alarm_alert", pl.global_position)
+			# guards near the camera look that way; with the alarm on, everyone patrols alert
+			for e in get_tree().get_nodes_in_group("enemy"):
+				if e.global_position.distance_to(pl.global_position) < 30.0:
+					e.warned(pl.global_position)
+			get_tree().call_group("enemy", "alarm_patrol")
 	else:
 		detect = maxf(detect - delta * 0.6, 0.0)
 		led.light_color = Color(0.2, 1, 0.3)

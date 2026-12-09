@@ -86,6 +86,10 @@ func run(m) -> void:
 	_check(main.get_tree().get_nodes_in_group("enemy").size() >= 12, "enemies spawned (%d)" % main.get_tree().get_nodes_in_group("enemy").size())
 	var nm: NavigationMesh = ms.nav.navigation_mesh
 	_check(nm != null and nm.get_polygon_count() > 50, "navmesh baked (%d polygons)" % (nm.get_polygon_count() if nm != null else 0))
+	if "--probe" in OS.get_cmdline_user_args():
+		await _probe(p, ms)
+		_finish()
+		return
 	match mid:
 		1:
 			await _m1(p, ms)
@@ -118,7 +122,16 @@ func _combat_checks(p, ms, look_from: Vector3) -> void:
 	if target == null:
 		_check(false, "no enemy to test shooting")
 		return
-	await _stand(p, target.global_position + Vector3(0, 0, 9), target.global_position)
+	# stand where there is a clear line of fire
+	var spot: Vector3 = target.global_position + Vector3(0, 0, 9)
+	var space = p.get_world_3d().direct_space_state
+	for off in [Vector3(0, 0, 9), Vector3(9, 0, 0), Vector3(-9, 0, 0), Vector3(0, 0, -9), Vector3(6, 0, 6), Vector3(-6, 0, -6)]:
+		var c: Vector3 = ms.ground(target.global_position + off)
+		var q := PhysicsRayQueryParameters3D.create(c + Vector3.UP * 1.6, target.global_position + Vector3.UP * 1.2, 1)
+		if space.intersect_ray(q).is_empty():
+			spot = c
+			break
+	await _stand(p, spot, target.global_position)
 	var hp0: float = target.hp
 	p.equip("m4", true)
 	for i in 8:
@@ -206,7 +219,7 @@ func _m1(p, ms) -> void:
 	await _wait(1.0)
 	await _shot("outpost")
 	await _combat_checks(p, ms, Vector3(0, 0, 30))
-	await _stand(p, ms.ground(ms.MAST) + Vector3(7.4, 0, 0.0), ms.ground(ms.MAST) + Vector3.UP * 2.0)
+	await _stand(p, ms.ground(ms.MAST) + Vector3(7.6, 0, 0.0), ms.ground(ms.MAST) + Vector3.UP * 2.0)
 	await _hold("interact", 3.6)
 	_check(ms.mast_planted, "C4 planted on mast")
 	await _stand(p, ms.ground(Vector3(-50, 0, 30)), ms.ground(ms.MAST) + Vector3.UP * 8.0)
@@ -236,12 +249,13 @@ func _m2(p, ms) -> void:
 	await _shot("insertion")
 	_check(await _wait_until(func(): return ms.step == 1, 30.0), "inserted by helicopter")
 	var ap: Vector3 = ms.antenna_node.global_position
-	_check(absf(ap.y - ms.h(ap.x, ap.z)) < 1.0, "antenna tower stands on the ground (dy %.2f)" % (ap.y - ms.h(ap.x, ap.z)))
+	# the model's concrete pad is 1.72 m above its origin: origin sunk 1.72 m puts the pad on the ground
+	_check(absf(ap.y + 1.72 - ms.h(ap.x, ap.z)) < 0.5, "antenna pad sits on the ground (dy %.2f)" % (ap.y + 1.72 - ms.h(ap.x, ap.z)))
 	await _wait(1.0)
 	await _stand(p, ms.ground(Vector3(0, 0, 96)), ms.ground(Vector3(0, 0, 40)) + Vector3.UP * 3.0)
 	await _shot("village")
 	await _combat_checks(p, ms, Vector3(0, 0, 50))
-	await _stand(p, ms.ground(ms.ANTENNA) + Vector3(-7.4, 0, 0.0), ms.ground(ms.ANTENNA) + Vector3.UP * 2.0)
+	await _stand(p, ms.ground(ms.ANTENNA) + Vector3(7.6, 0, 0.0), ms.ground(ms.ANTENNA) + Vector3.UP * 2.0)
 	await _hold("interact", 3.6)
 	await _stand(p, ms.ground(Vector3(0, 0, 50)), ms.ground(ms.ANTENNA) + Vector3.UP * 8.0)
 	_check(await _wait_until(func(): return ms.antenna_done, 12.0), "antenna destroyed")
@@ -319,9 +333,34 @@ func _interactables(prefix: String) -> Array:
 	return out
 
 
+func _alarm_behaviour(p, ms) -> void:
+	# player hidden far away; the alarm goes off: guards patrol, they must not converge on him
+	await _stand(p, ms.ground(ms.START), ms.ground(Vector3.ZERO))
+	var en: Array = main.get_tree().get_nodes_in_group("enemy")
+	var d0 := 0.0
+	for e in en:
+		d0 += e.global_position.distance_to(p.global_position)
+	d0 /= en.size()
+	ms.alarm.raise(Vector3.ZERO)
+	await _wait(14.0)
+	var en2: Array = main.get_tree().get_nodes_in_group("enemy")
+	var d1 := 0.0
+	var alerted := 0
+	for e in en2:
+		d1 += e.global_position.distance_to(p.global_position)
+		if e.alerted:
+			alerted += 1
+	d1 /= en2.size()
+	_check(alerted >= en.size() - 2, "alarm puts every guard on alert patrol (%d/%d)" % [alerted, en2.size()])
+	_check(d1 > d0 - 15.0, "guards don't converge on the hidden player (mean dist %.0f -> %.0f m)" % [d0, d1])
+	_check(ms.alarm.spawned <= 4, "reinforcements are limited (%d)" % ms.alarm.spawned)
+	ms.alarm.stop()
+
+
 func _m4(p, ms) -> void:
 	await _wait(3.0)
 	await _shot("start")
+	await _alarm_behaviour(p, ms)
 	await _stand(p, ms.ground(Vector3(0, 0, 80)), ms.ground(Vector3(0, 0, 0)) + Vector3.UP * 3.0)
 	await _wait(0.8)
 	await _shot("depot")
@@ -400,3 +439,66 @@ func _m5(p, ms) -> void:
 	Input.action_release("move_forward")
 	_check(await _wait_until(func(): return ms.escaped, 6.0), "escaped through the culvert")
 	_check(await _wait_until(func(): return ms.done, 30.0), "mission 5 complete")
+
+
+## Visual probe: every weapon in first person, an enemy up close, the M2 antenna.
+func _probe(p, ms) -> void:
+	if mid == 2 and not "--quick" in OS.get_cmdline_user_args():
+		for i in 6:
+			await _wait(2.6)
+			await _shot("ride_%d" % i)
+	if mid == 2:
+		await _wait_until(func(): return ms.step == 1, 30.0)
+		await _wait(1.0)
+		await _shot("landed")
+	if mid == 1:
+		for i in 4:
+			await _wait(2.5)
+			await _shot("plane_%d" % i)
+		return
+	await _wait(2.0)
+	p.give_loadout(["knife", "m9", "m4", "ak", "svd"], "m4")
+	p.controls_enabled = true
+	await _stand(p, ms.ground(Vector3(0, 0, 120)), ms.ground(Vector3(0, 0, 60)) + Vector3.UP * 1.6)
+	for id in ["knife", "m9", "m4", "ak", "svd"]:
+		p.equip(id, true)
+		await _wait(1.2)
+		var hm = p.gun_models[id]
+		var aabb_info := ""
+		for mi in hm.find_children("*", "MeshInstance3D", true, false):
+			if mi.is_visible_in_tree():
+				aabb_info += " %s@%s" % [mi.name, p.cam.global_transform.affine_inverse() * mi.global_position]
+				break
+		_log("VM %s hip=%s ads=%s first_mesh=%s" % [id, p.fp_hip.get(id), p.fp_ads.get(id), aabb_info])
+		if p.fp_muzzle.has(id):
+			_log("VM %s muzzle(cam space)=%s" % [id, p.cam.global_transform.affine_inverse() * p.fp_muzzle[id].global_position])
+		await _shot("vm_" + id)
+	p.equip("m9", true)
+	Input.action_press("aim")
+	await _wait(0.8)
+	await _shot("vm_m9_ads")
+	Input.action_release("aim")
+	p.equip("ak", true)
+	Input.action_press("aim")
+	await _wait(0.8)
+	await _shot("vm_ak_ads")
+	Input.action_release("aim")
+	var e = main.get_tree().get_nodes_in_group("enemy")[0]
+	for en in main.get_tree().get_nodes_in_group("enemy"):
+		en.process_mode = Node.PROCESS_MODE_DISABLED
+	var ep: Vector3 = e.global_position
+	var side: Vector3 = e.global_transform.basis.x
+	await _stand(p, ep + side * 2.5, ep + Vector3.UP * 1.2)
+	await _wait(0.3)
+	await _shot("enemy_side")
+	await _stand(p, ep - e.global_transform.basis.z * 3.0, ep + Vector3.UP * 1.2)
+	await _wait(0.3)
+	await _shot("enemy_front")
+	if mid == 2:
+		var a: Vector3 = ms.ground(ms.ANTENNA)
+		await _stand(p, a + Vector3(-18, 0, 6), a + Vector3.UP * 8.0)
+		await _wait(0.5)
+		await _shot("antenna")
+		await _stand(p, a + Vector3(-9, 0, 1), a + Vector3.UP * 1.0)
+		await _wait(0.5)
+		await _shot("antenna_base")

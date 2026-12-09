@@ -79,7 +79,7 @@ func _checkpoint() -> void:
 		Geo.mesh_box(gate_node, Vector3(0.12, 3.3, 0.35), Vector3(-4.2 + i * 1.2, 1.65, 0), Fx.mats["metal"])
 	place("guard_booth", BOOTH.x, BOOTH.z, PI, "trimesh")
 	place("watchtower", -15.0, 6.0, 0.4, "trimesh")
-	antenna_node = place("radio_tower", ANTENNA.x, ANTENNA.z, 0.0, "trimesh")
+	antenna_node = place("radio_tower", ANTENNA.x, ANTENNA.z, 0.0, "trimesh", -1.72)   # its concrete pad sits 1.72 m up in the model
 	place("sandbags", -6.0, 6.0, 0.0, "box")
 	place("sandbags", 4.5, 8.0, 0.2, "box")
 	place("ural", -6.0, -14.0, 0.1, "box")
@@ -177,13 +177,13 @@ func _enemies() -> void:
 # ================================================================ flow
 
 func start() -> void:
-	player.give_loadout(["knife", "m9", "m4"], "m9")
+	player.give_loadout(["knife", "m9", "m4", "svd"], "m9")
 	player.grenades = 2
 	player.medkits = 2
 	insertion_heli = HeliScript.new()
 	actors.add_child(insertion_heli)
-	player.ride(insertion_heli, Vector3(1.2, 1.4, 0.4))
-	player.set_yaw(0.0)
+	player.ride(insertion_heli, insertion_heli.door_spot(), true, -PI / 2.0)
+	ride_cinematic(insertion_heli)
 	hud.cinematic(true, 0.01)
 	objective("Insertion")
 	var tw: Tween = insertion_heli.fly_in(ground(LZ) + Vector3(60, 90, 140), ground(LZ), 0.15, 16.0)
@@ -192,7 +192,8 @@ func start() -> void:
 
 
 func _landed_insertion() -> void:
-	player.stop_ride(ground(LZ) + Vector3(-3.5, 0.3, -5.0))
+	ride_cinematic(insertion_heli, false)
+	player.stop_ride(ground(insertion_heli.global_transform * Vector3(4.5, 0.0, 0.0)) + Vector3(0, 0.3, 0))
 	player.set_yaw(0.0)
 	hud.cinematic(false)
 	insertion_heli.take_off(ground(LZ) + Vector3(-60, 90, 140), 14.0)
@@ -200,14 +201,14 @@ func _landed_insertion() -> void:
 	step = 1
 	save_checkpoint()
 	say(["m2_intro_2", "m2_intro_3"])
-	interact(ground(ANTENNA) + Vector3(-7.0, 1.0, 0.0), "Hold [E] to plant C4 on the antenna", "PLANTING C4...", 3.0, _on_antenna_c4, 2.6)
+	interact(ground(ANTENNA) + Vector3(6.4, 1.0, 0.0), "Hold [E] to plant C4 on the antenna", "PLANTING C4...", 3.0, _on_antenna_c4, 3.2)
 	interact(ground(BOOTH) + Vector3(-1.0, 1.1, 0.0), "Hold [E] to open the gate", "OPENING GATE...", 2.0, _on_gate_console, 2.4)
 	_update_objective()
 
 
 func _update_objective() -> void:
 	if not antenna_done:
-		objective("Destroy the radio antenna", ground(ANTENNA) + Vector3.UP * 6.0)
+		objective("Destroy the radio antenna", ground(ANTENNA) + Vector3(6.4, 1.6, 0.0))
 	elif not has_key:
 		objective("Find the gate keycard in the commander's house", ground(CMD_HOUSE) + Vector3.UP * 2.0)
 	elif not gate_open:
@@ -218,7 +219,7 @@ func _update_objective() -> void:
 
 func _on_antenna_c4() -> void:
 	hud.notify("C4 PLANTED  -  GET CLEAR")
-	plant_c4(ground(ANTENNA) + Vector3(-6.2, 0.2, 0.0), 8.0, _on_antenna_blown)
+	plant_c4(ground(ANTENNA) + Vector3(5.9, 0.3, 0.0), 8.0, _on_antenna_blown)
 
 
 func _on_antenna_blown() -> void:

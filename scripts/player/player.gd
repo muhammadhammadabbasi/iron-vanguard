@@ -162,13 +162,107 @@ func _build_gun_model(id: String) -> void:
 	var holder := Node3D.new()
 	holder.visible = false
 	gun_holder.add_child(holder)
+	gun_models[id] = holder
+	if _build_body_view(id, holder, d):
+		Geo_no_shadow(holder)
+		return
 	var model: Node3D = Models.weapon(d.model)
 	holder.add_child(model)
 	model.position = d.get("vm_offset", Vector3.ZERO)
 	model.rotation += d.get("vm_rot", Vector3.ZERO)
 	_build_arms(holder, d)
 	Geo_no_shadow(holder)
-	gun_models[id] = holder
+
+
+# ---- first-person body: Kade's own arms and gloves, posed in the Mixamo "Firing Rifle" stance,
+# ---- with the camera at his eyes and the weapon in his right hand.
+var fp_hip := {}      # weapon id -> gun_holder position at the hip
+var fp_ads := {}      # weapon id -> gun_holder position when aiming
+var fp_muzzle := {}   # weapon id -> Node3D at the muzzle (for the flash)
+const FP_GRIP := {"m4": 0.17, "ak": 0.2, "svd": 0.3, "m9": 0.03, "knife": 0.08}
+## height of the sight line above the hand (rigged weapon meshes have unreliable bounds, so these are measured by eye)
+const FP_SIGHT := {"m4": 0.095, "ak": 0.085, "svd": 0.14, "m9": 0.075, "knife": 0.06}
+
+
+func _mesh_aabb(n: Node3D, space: Node3D) -> AABB:
+	var inv := space.global_transform.affine_inverse()
+	var out := AABB()
+	var first := true
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var a: AABB = (inv * mi.global_transform) * mi.mesh.get_aabb()
+		out = a if first else out.merge(a)
+		first = false
+	if n is MeshInstance3D:
+		out = (inv * n.global_transform) * n.mesh.get_aabb()
+	return out
+
+
+func _build_body_view(id: String, holder: Node3D, d: Dictionary) -> bool:
+	if not FP_GRIP.has(id) or not Models.has(d.model):
+		return false
+	var root := Node3D.new()
+	holder.add_child(root)
+	var k := Models.character("kade")
+	root.add_child(k)
+	var skel: Skeleton3D = k.find_children("*", "Skeleton3D", true, false)[0] if k.find_children("*", "Skeleton3D", true, false).size() > 0 else null
+	if skel == null:
+		holder.remove_child(root)
+		root.free()
+		return false
+	var ap := AnimationPlayer.new()
+	k.add_child(ap)
+	ap.add_animation_library("", Models.anim_library("kade"))
+	ap.play("fire")
+	ap.seek(0.05, true)
+	ap.pause()
+	skel.force_update_all_bone_transforms()
+	var rh := skel.find_bone("mixamorig_RightHand")
+	var lh := skel.find_bone("mixamorig_LeftHand")
+	var hd := skel.find_bone("mixamorig_Head")
+	if rh < 0 or lh < 0 or hd < 0:
+		holder.remove_child(root)
+		root.free()
+		return false
+	# work in root space (= real-size metres; the character model carries its own import scale)
+	var to_r := root.global_transform.affine_inverse() * skel.global_transform
+	var rt: Transform3D = to_r * skel.get_bone_global_pose(rh)
+	var lt: Transform3D = to_r * skel.get_bone_global_pose(lh)
+	var ht: Transform3D = to_r * skel.get_bone_global_pose(hd)
+	var aim := (lt.origin - rt.origin).normalized()
+	var flat := Vector3(aim.x, 0, aim.z).normalized()
+	var eye := ht.origin + Vector3(0, 0.07, 0) + flat * 0.1
+	# the camera is the head: fold the neck and head away (into the base of the neck, behind the camera)
+	var nk := skel.find_bone("mixamorig_Neck")
+	skel.set_bone_pose_scale(nk if nk >= 0 else hd, Vector3.ZERO)
+	# the weapon in the right hand, barrel along the aim line
+	var ba := BoneAttachment3D.new()
+	ba.bone_name = "mixamorig_RightHand"
+	skel.add_child(ba)
+	var gun := Node3D.new()
+	ba.add_child(gun)
+	var gun_k := Transform3D(Basis.looking_at(aim, Vector3.UP), rt.origin)
+	gun.transform = rt.affine_inverse() * gun_k   # cancels the bone's scale too
+	var m := Models.weapon(d.model)
+	gun.add_child(m)
+	m.position = Vector3(0, 0.035 if id != "knife" else 0.0, -FP_GRIP[id])
+	var gun_len: float = float(Models.DEFS[d.model].size)
+	var muzzle := Node3D.new()
+	gun.add_child(muzzle)
+	muzzle.position = Vector3(0, FP_SIGHT[id] * 0.6, -FP_GRIP[id] - gun_len * 0.5)
+	fp_muzzle[id] = muzzle
+	# line the aim up with the camera: eye -> origin, aim -> -Z
+	var r := Basis.looking_at(aim, Vector3.UP).inverse()
+	root.transform = Transform3D(r, -(r * eye))
+	# sight picture: the top of the weapon just in front of the grip sits on the screen centre
+	var sight_k: Vector3 = gun_k * Vector3(0, FP_SIGHT[id], -FP_GRIP[id] + 0.02)
+	var sight_v: Vector3 = root.transform * sight_k
+	# aiming: rear sight just under the screen centre, 30 cm in front of the eye
+	var ads_p := Vector3(-sight_v.x, -sight_v.y - 0.035, -0.34 - sight_v.z)
+	fp_ads[id] = ads_p
+	# hip: lower right and further out, so both forearms and gloves are in view
+	var hip_shift: Vector3 = {"knife": Vector3(0.07, -0.09, -0.06)}.get(id, Vector3(0.06, -0.075, -0.06))
+	fp_hip[id] = ads_p + hip_shift
+	return true
 
 
 func _arm_materials() -> void:
@@ -348,6 +442,8 @@ func _physics_process(delta: float) -> void:
 		Mode.RIDE:
 			if ride_target != null and is_instance_valid(ride_target):
 				global_position = ride_target.global_transform * ride_offset
+				global_rotation = Vector3(0, ride_target.global_rotation.y + ride_yaw, 0)
+				yaw = rotation.y
 			velocity = Vector3.ZERO
 			return
 	if dead:
@@ -451,6 +547,8 @@ func _fire() -> void:
 		flash_t = 0.045
 		flash_mesh.visible = true
 		flash_mesh.rotation.z = randf() * TAU
+		if fp_muzzle.has(current):
+			flash_mesh.global_position = fp_muzzle[current].global_position
 		flash_light.light_energy = 3.0
 	var hspeed := Vector2(velocity.x, velocity.z).length()
 	var cone: float = lerpf(d.hip, d.ads_spread, ads) + spread + hspeed * 0.0025 * (1.0 - ads * 0.7)
@@ -694,10 +792,20 @@ func _land(hard: bool) -> void:
 
 # ---------------------------------------------------------------- riding (helicopter / cutscenes)
 
-func ride(target: Node3D, local_offset: Vector3) -> void:
+var ride_yaw := 0.0
+
+
+## Ride along with `target` (a helicopter). With `show_body` the player's character is drawn
+## at the spot (the mission supplies the cinematic camera).
+func ride(target: Node3D, local_offset: Vector3, show_body := false, yaw := 0.0) -> void:
 	mode = Mode.RIDE
 	ride_target = target
 	ride_offset = local_offset
+	ride_yaw = yaw
+	if show_body:
+		_ensure_body()
+		body.visible = true
+		body_ap.play("idle", 0.3)
 	controls_enabled = false
 	vm.visible = false
 	binocs = false
@@ -710,6 +818,9 @@ func stop_ride(at: Vector3) -> void:
 	global_position = at
 	controls_enabled = true
 	vm.visible = true
+	if body != null:
+		body.visible = false
+	cam.current = true
 	col.disabled = false
 	velocity = Vector3.ZERO
 
@@ -754,8 +865,8 @@ func _process(delta: float) -> void:
 	var sw := 0.0
 	if switching > 0.0:
 		sw = clampf(switching / 0.45, 0.0, 1.0)
-	var hip: Vector3 = d.get("hip_pos", Vector3(0.2, -0.22, -0.5))
-	var adsp: Vector3 = d.get("ads_pos", Vector3(0.0, -0.11, -0.36))
+	var hip: Vector3 = fp_hip.get(current, d.get("hip_pos", Vector3(0.2, -0.22, -0.5)))
+	var adsp: Vector3 = fp_ads.get(current, d.get("ads_pos", Vector3(0.0, -0.11, -0.36)))
 	var p := hip.lerp(adsp, ads)
 	p += Vector3(bob.x, -bob.y, 0.0) * (1.0 - ads)
 	p += Vector3(-sway.x, sway.y, 0.0) * 0.6 * (1.0 - ads * 0.8)
@@ -782,7 +893,7 @@ func start_reload() -> void:
 		return
 	reloading = true
 	reload_t = d.reload
-	Sfx.play("reload", -4.0, 0.0)
+	Sfx.play(d.get("reload_sound", "reload"), -2.0, 0.0)
 
 
 func throw_grenade() -> void:

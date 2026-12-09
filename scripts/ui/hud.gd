@@ -60,6 +60,35 @@ class Diamond extends Control:
 		draw_polyline(pts, Color(0, 0, 0, 0.75), 2.0)
 
 
+## Stick-figure stance indicator (standing / crouching / sprinting), bottom-left like the old tactical shooters.
+class StanceIcon extends Control:
+	var stance := "stand"
+
+	func _draw() -> void:
+		var c := Color(0.9, 0.92, 0.85, 0.95)
+		var w := 3.0
+		var b := Vector2(size.x * 0.5, size.y - 4.0)
+		if stance == "crouch":
+			var hip := b + Vector2(-2, -20)
+			var sh := hip + Vector2(8, -16)
+			draw_circle(sh + Vector2(5, -9), 6.0, c)
+			draw_line(hip, sh, c, w)
+			draw_line(hip, b + Vector2(10, -10), c, w)
+			draw_line(b + Vector2(10, -10), b + Vector2(8, 0), c, w)
+			draw_line(hip, b + Vector2(-10, 0), c, w)
+			draw_line(sh, sh + Vector2(14, 4), c, w)
+		else:
+			var lean := 6.0 if stance == "sprint" else 0.0
+			var hip := b + Vector2(0, -26)
+			var sh := hip + Vector2(lean, -20)
+			draw_circle(sh + Vector2(lean * 0.4, -10), 6.0, c)
+			draw_line(hip, sh, c, w)
+			var stride := 9.0 if stance == "sprint" else 5.0
+			draw_line(hip, b + Vector2(-stride, 0), c, w)
+			draw_line(hip, b + Vector2(stride, 0), c, w)
+			draw_line(sh, sh + Vector2(13, 6 if stance == "sprint" else 4), c, w)
+
+
 class ScopeOverlay extends Control:
 	func _draw() -> void:
 		var c := size / 2.0
@@ -186,6 +215,8 @@ var inv_lbl: Label
 var status_lbl: Label
 var hp_bar: ProgressBar
 var hp_lbl: Label
+var stance_icon: StanceIcon
+var stance_lbl: Label
 var sub_lbl: RichTextLabel
 var sub_t := 0.0
 var prompt_lbl: Label
@@ -366,6 +397,13 @@ func _build_status() -> void:
 	hp_lbl = UI.label("", 13, Color(0.85, 0.85, 0.82), true, UI.heavy_font(4, 0.4))
 	UI.place(hp_lbl, Control.PRESET_BOTTOM_LEFT, 30, -68, 400, -46)
 	root.add_child(hp_lbl)
+	stance_icon = StanceIcon.new()
+	stance_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(stance_icon, Control.PRESET_BOTTOM_LEFT, 30, -140, 80, -72)
+	root.add_child(stance_icon)
+	stance_lbl = UI.label("STANDING", 11, Color(0.85, 0.85, 0.82), true, UI.heavy_font(4, 0.4))
+	UI.place(stance_lbl, Control.PRESET_BOTTOM_LEFT, 84, -100, 260, -80)
+	root.add_child(stance_lbl)
 
 
 func _build_subtitles() -> void:
@@ -490,6 +528,11 @@ func _process(delta: float) -> void:
 	inv_lbl.text = "GRENADES %d     MEDKITS %d" % [player.grenades, player.medkits]
 	hp_bar.value = player.hp
 	hp_lbl.text = "HEALTH  %d" % int(player.hp)
+	var st := "crouch" if player.crouching else ("sprint" if player.sprinting else "stand")
+	if st != stance_icon.stance:
+		stance_icon.stance = st
+		stance_icon.queue_redraw()
+		stance_lbl.text = {"crouch": "CROUCHING  [C]", "sprint": "SPRINTING", "stand": "STANDING"}[st]
 	var fg: StyleBoxFlat = hp_bar.get_theme_stylebox("fill")
 	fg.bg_color = Color(0.35, 0.85, 0.4, 0.9) if player.hp > 50 else (Color(0.95, 0.75, 0.2, 0.9) if player.hp > 25 else Color(0.95, 0.25, 0.2, 0.95))
 	if not playing:
@@ -667,7 +710,7 @@ func cinematic(on: bool, time := 0.6) -> void:
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(cine_bars[0], "offset_bottom", 80.0 if on else 0.0, time)
 	tw.tween_property(cine_bars[1], "offset_top", -80.0 if on else 0.0, time)
-	for n in [obj_lbl.get_parent(), hp_bar, hp_lbl, ammo_lbl.get_parent()]:
+	for n in [obj_lbl.get_parent(), hp_bar, hp_lbl, ammo_lbl.get_parent(), stance_icon, stance_lbl]:
 		tw.tween_property(n, "modulate:a", 0.0 if on else 1.0, time)
 
 

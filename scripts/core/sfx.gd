@@ -20,6 +20,14 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for n in NAMES:
 		streams[n] = load("res://audio/%s.wav" % n)
+	# real recordings (assets/sfx, CC0) replace the synthesized placeholders where we have them
+	for n in NAMES + ["reload_rifle", "reload_pistol", "reload_sniper"]:
+		var real := "res://assets/sfx/%s.ogg" % n
+		if ResourceLoader.exists(real):
+			streams[n] = load(real)
+	for n in ["reload_rifle", "reload_pistol", "reload_sniper"]:
+		if not streams.has(n):
+			streams[n] = streams["reload"]
 	_make_bus("Voice", 2.0)
 	_make_bus("SFX", 0.0)
 	voice_player = AudioStreamPlayer.new()

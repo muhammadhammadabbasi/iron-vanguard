@@ -45,6 +45,8 @@ var home := Vector3.ZERO
 var home_yaw := 0.0
 var voice_index := 1
 var sight_range := 38.0
+var alerted := false        # alarm is on: brisk patrols, sharper eyes, but nobody homes in on the player
+var search_t := 0.0
 var noticed_bodies := {}
 var player = null
 var agent: NavigationAgent3D
@@ -210,15 +212,17 @@ func _idle(delta: float) -> Vector3:
 		return Vector3.ZERO
 	if wait_t > 0.0:
 		wait_t -= delta
+		if alerted:
+			rotation.y += sin(Time.get_ticks_msec() * 0.002 + home.z) * delta * 1.2
 		return Vector3.ZERO
 	var tgt: Vector3 = patrol_points[patrol_i]
 	if _flat_dist(tgt) < 1.0:
 		patrol_i = (patrol_i + 1) % patrol_points.size()
-		wait_t = randf_range(2.0, 5.0)
+		wait_t = randf_range(1.0, 2.5) if alerted else randf_range(2.0, 5.0)
 		return Vector3.ZERO
 	var d := _nav_dir(tgt)
 	_face(d, delta, 5.0)
-	return d * WALKSPD
+	return d * (WALKSPD * 1.8 if alerted else WALKSPD)
 
 
 func _suspicious(delta: float) -> Vector3:
@@ -237,13 +241,17 @@ func _suspicious(delta: float) -> Vector3:
 
 func _alert(delta: float) -> Vector3:
 	hunt_t -= delta
-	var p_ok: bool = player != null and not player.dead
-	if p_ok and (rush or hunt_t <= 0.0):
-		if rush or _flat_dist(last_known) < 2.0:
-			last_known = player.global_position
-			hunt_t = 3.0
-	if _flat_dist(last_known) < 1.5:
+	if _flat_dist(last_known) < 2.0 or hunt_t < -12.0:
+		# reached the spot (or can't get there): look around, then go back to the patrol route
+		search_t += delta
+		rotation.y += delta * 1.3
+		if search_t > 5.0:
+			search_t = 0.0
+			state = State.IDLE
+			awareness = 0.5
+			alerted = true
 		return Vector3.ZERO
+	search_t = 0.0
 	var d := _nav_dir(last_known)
 	_face(d, delta, 8.0)
 	return d * RUN
@@ -273,17 +281,15 @@ func _attack(delta: float) -> Vector3:
 		lost_t += delta
 		if lost_t > 1.5:
 			state = State.ALERT
-			last_known = player.global_position
+			last_known = global_position
 			hunt_t = 2.0
 			if randf() < 0.4:
 				Sfx.shout("lost", global_position, voice_index)
 			return Vector3.ZERO
 	if stationary:
 		return Vector3.ZERO
-	var desired := 14.0 if rush else 22.0
-	if dist > desired + 4.0 or not see_player:
-		var d := _nav_dir(player.global_position)
-		return d * (RUN * 0.55 if see_player else RUN)
+	if not see_player:
+		return Vector3.ZERO
 	if dist < 5.0 and dist > 0.01:
 		return -to / dist * 1.6
 	strafe_t -= delta
@@ -389,6 +395,8 @@ func _perceive(dt: float) -> void:
 		rng = 75.0
 	if stationary:
 		rng += 15.0
+	if alerted and state in [State.IDLE, State.SUSPICIOUS]:
+		rng *= 1.4
 	if player.crouching and state in [State.IDLE, State.SUSPICIOUS]:
 		rng *= 0.6
 	var visible := false
@@ -414,6 +422,8 @@ func _perceive(dt: float) -> void:
 			k *= 1.5
 		if player.crouching:
 			k *= 0.6
+		if alerted:
+			k *= 2.5
 		awareness += k * dt * 1.6
 		if dist < 6.0:
 			awareness += dt * 3.0
@@ -474,7 +484,19 @@ func _engage() -> void:
 func _alert_friends(radius: float) -> void:
 	for e in get_tree().get_nodes_in_group("enemy"):
 		if e != self and e.global_position.distance_to(global_position) < radius:
-			e.alarm_alert(last_known)
+			e.warned(last_known)
+
+
+## A nearby friend shouted: get alert and look that way, but keep to the post / patrol.
+func warned(pos: Vector3) -> void:
+	if state in [State.IDLE, State.SUSPICIOUS]:
+		alerted = true
+		awareness = maxf(awareness, 0.6)
+		var to := pos - global_position
+		to.y = 0.0
+		if to.length() > 0.1:
+			rotation.y = atan2(-to.x, -to.z)
+			wait_t = maxf(wait_t, 2.5)
 
 
 func _alarm() -> Node:
@@ -490,17 +512,37 @@ func hear_noise(pos: Vector3, radius: float, loud := true) -> void:
 		return
 	if state in [State.IDLE, State.SUSPICIOUS]:
 		if loud and d < radius * 0.7:
-			state = State.ALERT
-			awareness = 1.0
-			last_known = pos + Vector3(randf_range(-4, 4), 0, randf_range(-4, 4))
-			hunt_t = 3.0
-			Sfx.shout("overthere", global_position, voice_index)
+			warned(pos)
+			awareness = maxf(awareness, 0.8)
+			if randf() < 0.5:
+				Sfx.shout("overthere", global_position, voice_index)
 		else:
 			_become_suspicious(pos)
 			awareness = maxf(awareness, 0.5)
 
 
-## Told by a friend or by the alarm where the player is.
+## The alarm is on: everybody comes out and walks brisk patrols. They fire only when they see the player.
+func alarm_patrol() -> void:
+	if state == State.DEAD:
+		return
+	alerted = true
+	rush = false
+	if stationary:
+		return
+	if patrol_points.size() < 2:
+		patrol_points = []
+		var a0 := randf() * TAU
+		for i in 4:
+			var a := a0 + i * TAU / 4.0
+			patrol_points.append(home + Vector3(cos(a), 0, sin(a)) * randf_range(7.0, 13.0))
+	patrol_i = randi() % patrol_points.size()
+	wait_t = randf_range(0.0, 1.5)
+	if state in [State.IDLE, State.SUSPICIOUS, State.ALERT]:
+		state = State.IDLE
+		awareness = maxf(awareness, 0.4)
+
+
+## Told by the mission where to look (old behaviour, kept for scripted events).
 func alarm_alert(pos: Vector3) -> void:
 	if state in [State.IDLE, State.SUSPICIOUS]:
 		state = State.ALERT

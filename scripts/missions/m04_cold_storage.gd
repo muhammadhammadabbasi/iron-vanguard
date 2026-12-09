@@ -191,7 +191,7 @@ func _enemies() -> void:
 # ================================================================ flow
 
 func start() -> void:
-	player.give_loadout(["knife", "m9", "m4"], "m9")
+	player.give_loadout(["knife", "m9", "m4", "svd"], "m9")
 	player.grenades = 2
 	player.medkits = 2
 	player.global_position = ground(START) + Vector3(0, 0.3, 0)
