@@ -23,10 +23,11 @@ for line in open(mp, encoding="utf-8"):
     if not os.path.exists(path):
         print("MISSING", src)
         continue
-    af = "silenceremove=start_periods=1:start_threshold=-50dB," + (extra + "," if extra else "") + "loudnorm=I=-12:TP=-1.0"
-    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-ac", "1", "-ar", "44100", "-af", af]
+    af = "silenceremove=start_periods=1:start_threshold=-30dB," + (extra + "," if extra else "") + "loudnorm=I=-12:TP=-1.0"
     if trim:
-        cmd += ["-t", trim]
+        t = float(trim)
+        af += ",atrim=0:%.3f,afade=t=out:st=%.3f:d=%.3f" % (t, max(t - 0.12, 0.0), min(0.12, t))
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-ac", "1", "-ar", "44100", "-af", af]
     cmd += ["-c:a", "libvorbis", "-q:a", "6", os.path.join(out, sid + ".ogg")]
     subprocess.run(cmd, check=True)
     print("OK", sid, "<-", src)
