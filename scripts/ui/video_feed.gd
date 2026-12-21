@@ -172,7 +172,7 @@ func _build_field() -> void:
 
 
 func _on_voice(speaker: String, _text: String, dur: float) -> void:
-	if speaker not in ["malik", "kade", "raven"]:
+	if speaker not in ["malik", "kade", "raven", "rauf_radio"]:
 		return
 	visible = true
 	hide_t = dur + 0.4
@@ -197,6 +197,10 @@ func _on_voice(speaker: String, _text: String, dur: float) -> void:
 			name_lbl.text = "RAVEN 2-6"
 			sub_lbl.text = "AUDIO ONLY"
 			static_rect.color.a = 0.95
+		"rauf_radio":
+			name_lbl.text = "LT. O. RAUF"
+			sub_lbl.text = "VANGUARD TWO - AUDIO"
+			static_rect.color.a = 0.95
 
 
 func _process(delta: float) -> void:
@@ -209,7 +213,7 @@ func _process(delta: float) -> void:
 		current = ""
 		return
 	live_dot.visible = fmod(t, 1.0) < 0.6
-	if current == "raven":
+	if current in ["raven", "rauf_radio"]:
 		static_rect.color = Color(randf_range(0.3, 0.6), randf_range(0.3, 0.6), randf_range(0.3, 0.6), 0.95)
 	else:
 		static_rect.color.a = move_toward(static_rect.color.a, 0.0, delta * 3.0)

@@ -31,6 +31,21 @@
    "radio": false,
    "length_scale": 0.9,
    "pitch": 0.85
+  },
+  "nadia": {
+   "model": "en_US-amy-medium",
+   "radio": false,
+   "length_scale": 1.0
+  },
+  "brandt": {
+   "model": "en_US-norman-medium",
+   "radio": false,
+   "length_scale": 1.05
+  },
+  "rauf_radio": {
+   "model": "en_GB-alan-medium",
+   "radio": true,
+   "length_scale": 1.0
   }
  },
  "lines": [
@@ -488,6 +503,346 @@
    "id": "m5_end",
    "speaker": "malik",
    "text": "Tracker is strong. We'll follow it all the way. Good work, Kade. Get some rest."
+  },
+  {
+   "id": "m6_intro_1",
+   "speaker": "malik",
+   "text": "Vanguard One, the informant is Nadia Varga, a clerk at the Iron Rail yard. The Jackals arrested her this morning."
+  },
+  {
+   "id": "m6_intro_2",
+   "speaker": "malik",
+   "text": "She's held in the police station in Dravo village. The cell keys are in the chief's office upstairs."
+  },
+  {
+   "id": "m6_intro_3",
+   "speaker": "kade",
+   "text": "Get her out, keep her alive, get her to Raven. Understood."
+  },
+  {
+   "id": "m6_village",
+   "speaker": "malik",
+   "text": "Police and militia share that station. Quiet is better. A dead informant tells us nothing."
+  },
+  {
+   "id": "m6_keys",
+   "speaker": "kade",
+   "text": "Got the cell keys."
+  },
+  {
+   "id": "m6_cell",
+   "speaker": "kade",
+   "text": "Nadia Varga? I'm with the Task Force. Stay behind me and keep your head down."
+  },
+  {
+   "id": "m6_nadia_1",
+   "speaker": "nadia",
+   "text": "Finally. I thought nobody was coming."
+  },
+  {
+   "id": "m6_nadia_2",
+   "speaker": "nadia",
+   "text": "Listen to me. Somebody in your Task Force told them who I am. They knew my name before they knocked."
+  },
+  {
+   "id": "m6_kade_wait",
+   "speaker": "kade",
+   "text": "Wait here."
+  },
+  {
+   "id": "m6_kade_follow",
+   "speaker": "kade",
+   "text": "Stay close. Follow me."
+  },
+  {
+   "id": "m6_nadia_hurt",
+   "speaker": "nadia",
+   "text": "I'm hit! Please, hurry!"
+  },
+  {
+   "id": "m6_raven",
+   "speaker": "raven",
+   "text": "Raven two six, on the ground at the old mill. Bring her in."
+  },
+  {
+   "id": "m6_end_1",
+   "speaker": "nadia",
+   "text": "The train with the warheads. Your tracker went dark because someone in your command told them where it was."
+  },
+  {
+   "id": "m6_end_2",
+   "speaker": "malik",
+   "text": "A leak inside the Task Force. Kade, keep this between us for now."
+  },
+  {
+   "id": "m6_fail_nadia",
+   "speaker": "malik",
+   "text": "We lost the informant. Mission failed."
+  },
+  {
+   "id": "m7_intro_1",
+   "speaker": "malik",
+   "text": "Ghost Airfield. The Jackals fly cargo out of here every night. We need their flight logs."
+  },
+  {
+   "id": "m7_intro_2",
+   "speaker": "rauf_radio",
+   "text": "Kade, it's Rauf. I'm on the north ridge with the long rifle. I see the whole airfield."
+  },
+  {
+   "id": "m7_intro_3",
+   "speaker": "kade",
+   "text": "Good to have you, Omar. Anyone shoots at me, you shoot at them."
+  },
+  {
+   "id": "m7_intro_4",
+   "speaker": "malik",
+   "text": "First the fuel farm. Burn their fuel and nothing flies tonight. Then the logs, in the hangar office."
+  },
+  {
+   "id": "m7_rauf_kill_1",
+   "speaker": "rauf_radio",
+   "text": "Tango down."
+  },
+  {
+   "id": "m7_rauf_kill_2",
+   "speaker": "rauf_radio",
+   "text": "Got him. You're clear."
+  },
+  {
+   "id": "m7_rauf_kill_3",
+   "speaker": "rauf_radio",
+   "text": "One less. Keep moving."
+  },
+  {
+   "id": "m7_c4_1",
+   "speaker": "kade",
+   "text": "First charge set."
+  },
+  {
+   "id": "m7_c4_2",
+   "speaker": "kade",
+   "text": "Second charge set. Blowing the fuel farm."
+  },
+  {
+   "id": "m7_fuel_ok",
+   "speaker": "rauf_radio",
+   "text": "That's a big fire. Every guard on the base is looking at it."
+  },
+  {
+   "id": "m7_logs",
+   "speaker": "kade",
+   "text": "Flight logs downloaded."
+  },
+  {
+   "id": "m7_logs_ok",
+   "speaker": "malik",
+   "text": "Kade. These cargo flights were paid from a Task Force account. Somebody on our side is buying their weapons."
+  },
+  {
+   "id": "m7_exfil",
+   "speaker": "rauf_radio",
+   "text": "Come up to the ridge. I'll cover your way out."
+  },
+  {
+   "id": "m7_end",
+   "speaker": "rauf_radio",
+   "text": "Nice work, brother. Let's go home."
+  },
+  {
+   "id": "m8_intro_1",
+   "speaker": "malik",
+   "text": "An armoured convoy crosses the Vel river bridge in four minutes. Drop the bridge before it crosses."
+  },
+  {
+   "id": "m8_intro_2",
+   "speaker": "rauf_radio",
+   "text": "I'm on the east ridge watching the road. I'll call the convoy when I see it."
+  },
+  {
+   "id": "m8_intro_3",
+   "speaker": "malik",
+   "text": "Two charges, one on each pier. Then get to the detonator on the hill."
+  },
+  {
+   "id": "m8_c4_1",
+   "speaker": "kade",
+   "text": "First pier rigged."
+  },
+  {
+   "id": "m8_c4_2",
+   "speaker": "kade",
+   "text": "Second pier rigged. Moving to the detonator."
+  },
+  {
+   "id": "m8_convoy",
+   "speaker": "rauf_radio",
+   "text": "Convoy in sight. Three trucks. Coming fast."
+  },
+  {
+   "id": "m8_blow",
+   "speaker": "kade",
+   "text": "Bridge is down."
+  },
+  {
+   "id": "m8_bait_1",
+   "speaker": "rauf_radio",
+   "text": "Kade, the trucks are empty! It's a trap. They're coming up the ridge behind me!"
+  },
+  {
+   "id": "m8_bait_2",
+   "speaker": "rauf_radio",
+   "text": "Contact! Too many of them..."
+  },
+  {
+   "id": "m8_bait_3",
+   "speaker": "malik",
+   "text": "Rauf? Rauf, respond! Kade, get to his position, now!"
+  },
+  {
+   "id": "m8_ridge",
+   "speaker": "kade",
+   "text": "His rifle's here. Blood on the ground. They took him."
+  },
+  {
+   "id": "m8_end",
+   "speaker": "malik",
+   "text": "They knew exactly where he'd be. Only command had that position. We'll get him back, Kade."
+  },
+  {
+   "id": "m8_fail_convoy",
+   "speaker": "malik",
+   "text": "The convoy crossed. Mission failed."
+  },
+  {
+   "id": "m9_intro_1",
+   "speaker": "malik",
+   "text": "We found him. A prison camp in the Morvan forest. Rauf is in the interrogation block."
+  },
+  {
+   "id": "m9_intro_2",
+   "speaker": "malik",
+   "text": "The camp runs on one generator. Cut it and the searchlights go dark."
+  },
+  {
+   "id": "m9_intro_3",
+   "speaker": "kade",
+   "text": "Lights off, in, out. Before they know I was there."
+  },
+  {
+   "id": "m9_power",
+   "speaker": "kade",
+   "text": "Generator's dead. Lights out."
+  },
+  {
+   "id": "m9_power_ok",
+   "speaker": "malik",
+   "text": "Good. You have a few minutes before they restart it."
+  },
+  {
+   "id": "m9_key",
+   "speaker": "kade",
+   "text": "Commandant's keycard."
+  },
+  {
+   "id": "m9_cell_1",
+   "speaker": "kade",
+   "text": "Omar. Can you walk?"
+  },
+  {
+   "id": "m9_cell_2",
+   "speaker": "rauf",
+   "text": "Kade... about time. Give me a rifle, I'll walk."
+  },
+  {
+   "id": "m9_cell_3",
+   "speaker": "rauf",
+   "text": "They kept asking about the list. They already knew everything else."
+  },
+  {
+   "id": "m9_follow",
+   "speaker": "rauf",
+   "text": "Right behind you."
+  },
+  {
+   "id": "m9_raven",
+   "speaker": "raven",
+   "text": "Raven two six, inbound to the clearing. Thirty seconds."
+  },
+  {
+   "id": "m9_end",
+   "speaker": "malik",
+   "text": "Both of you, home. Command wants a full report tomorrow at the forest safehouse. Colonel Brandt will meet you."
+  },
+  {
+   "id": "m9_fail_rauf",
+   "speaker": "malik",
+   "text": "Rauf is down. Mission failed."
+  },
+  {
+   "id": "m10_intro_1",
+   "speaker": "rauf",
+   "text": "Brandt's late. Colonels are always late."
+  },
+  {
+   "id": "m10_intro_2",
+   "speaker": "kade",
+   "text": "Something's wrong. No birds. No wind."
+  },
+  {
+   "id": "m10_brandt_1",
+   "speaker": "brandt",
+   "text": "Sergeant Kade. Lieutenant Rauf. By order of Task Force command, you are under arrest."
+  },
+  {
+   "id": "m10_brandt_2",
+   "speaker": "brandt",
+   "text": "Selling weapons to the Red Jackal Front. Treason. Drop your weapons."
+  },
+  {
+   "id": "m10_kade_no",
+   "speaker": "kade",
+   "text": "Treason? You're the one on the list, Brandt."
+  },
+  {
+   "id": "m10_brandt_3",
+   "speaker": "brandt",
+   "text": "Take them. Alive if you can."
+  },
+  {
+   "id": "m10_rauf_go",
+   "speaker": "rauf",
+   "text": "Kade, the cellar! Go! I'll hold them!"
+  },
+  {
+   "id": "m10_cellar",
+   "speaker": "kade",
+   "text": "Lost my rifle. All I've got is the knife."
+  },
+  {
+   "id": "m10_weapon",
+   "speaker": "kade",
+   "text": "That's better."
+  },
+  {
+   "id": "m10_heli",
+   "speaker": "kade",
+   "text": "Helicopter with a searchlight. Stay under the trees."
+  },
+  {
+   "id": "m10_road",
+   "speaker": "kade",
+   "text": "Logging road. I'm out."
+  },
+  {
+   "id": "m10_malik_1",
+   "speaker": "malik",
+   "text": "Kade... Brandt has told command you're a traitor. They suspended me for defending you."
+  },
+  {
+   "id": "m10_malik_2",
+   "speaker": "malik",
+   "text": "I can't protect you anymore. Trust no one. Not even me."
   }
  ]
 }

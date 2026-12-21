@@ -12,7 +12,7 @@ const UI = preload("res://scripts/core/ui.gd")
 const Weapons = preload("res://scripts/player/weapons.gd")
 const FeedScript = preload("res://scripts/ui/video_feed.gd")
 
-const SPEAKERS := {"malik": "MAJOR MALIK", "kade": "KADE", "raven": "RAVEN 2-6", "rauf": "LT. RAUF"}
+const SPEAKERS := {"malik": "MAJOR MALIK", "kade": "KADE", "raven": "RAVEN 2-6", "rauf": "LT. RAUF", "rauf_radio": "LT. RAUF", "nadia": "NADIA VARGA", "brandt": "COL. BRANDT"}
 const TIPS := [
 	"Use binoculars [B] to scout a base before you go in. Spotted enemies appear on your map [M].",
 	"Guards who see you run to the alarm. Shoot the siren pole to silence it.",
