@@ -61,3 +61,12 @@ Textures, skies and props: Poly Haven (CC0).
 - Gunshots: *The Free Firearm Sound Library* (AK-47, AR-15, Mosin-Nagant, Ruger Mark III, PPSh recordings) - CC0, via OpenGameArt: https://opengameart.org/content/the-free-firearm-sound-library
 - Rifle and bolt reloads: "Gun reload sounds" by SpringySpringo - CC0: https://opengameart.org/content/gun-reload-sounds
 - Pistol reload: "Handgun Reload Sound Effect" by zer0_sol - CC0: https://opengameart.org/content/handgun-reload-sound-effect
+- **Sandbags** by Evan - CC Attribution - https://sketchfab.com/3d-models/8cda4370170746d393aa311a7c080c50
+- **GRANAT · Kamp-Eisenbahnbrücke Stiefern 2006** by MWintersberger - CC Attribution - https://sketchfab.com/3d-models/ab1253541ca8456dbe16dd2b5d1b533a
+- **Air Traffic Control Tower** by abass20 - CC Attribution - https://sketchfab.com/3d-models/84f215391662453680e646649d42b264
+- **Mig-23 MLD** by Tim Samedov - CC Attribution - https://sketchfab.com/3d-models/7a13c91f07e042a685b4d265644fdc06
+- **Vintage Spotlight** by shaqsh - CC Attribution - https://sketchfab.com/3d-models/b75d8633a2014d27a98fd51f6d0859ac
+- **1930s Train Cabin** by thomas.rynne - CC Attribution - https://sketchfab.com/3d-models/2f109ba713fe455b959e4d79676b5c2d
+- **Diesel generator** by epilogueronin - CC Attribution - https://sketchfab.com/3d-models/7a0b72c7d01944a8aafab59d44eb120e
+- **Fairheaven LT '80 Cop Cruiser - Low poly model** by Daniel Zhabotinsky - CC Attribution - https://sketchfab.com/3d-models/61766c1e6e1e4b2b803c174f33433a74
+- **Prison cell door** by Rivaldragon - CC Attribution - https://sketchfab.com/3d-models/f8148fab4dc44903b9644170edf0e58c
