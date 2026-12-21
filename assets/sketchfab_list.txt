@@ -69,3 +69,15 @@ search railway track | max 10000
 search industrial warehouse | max 60000
 search forklift | max 20000
 search water tower | max 25000
+
+# Act II (missions 6-10)
+search steel truss bridge | max 60000
+search airport control tower | max 60000
+search mig fighter jet | max 60000
+search fuel storage tank | max 30000
+search searchlight | max 10000
+search wooden cabin | max 40000
+search diesel generator | max 20000
+search military barracks | max 50000
+search police car | max 30000
+search prison cell bars | max 10000
