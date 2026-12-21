@@ -4,7 +4,7 @@ Unicode True
 
 !define APPNAME "Iron Vanguard"
 !define APPKEY "IronVanguard"
-!define VERSION "0.5.0"
+!define VERSION "0.6.0"
 !define EXE "IronVanguard.exe"
 
 Name "${APPNAME}"
@@ -15,7 +15,7 @@ RequestExecutionLevel admin
 SetCompressor /SOLID lzma
 BrandingText "${APPNAME} ${VERSION}"
 
-VIProductVersion "0.5.0.0"
+VIProductVersion "0.6.0.0"
 VIAddVersionKey "ProductName" "${APPNAME}"
 VIAddVersionKey "FileDescription" "${APPNAME} Setup"
 VIAddVersionKey "FileVersion" "${VERSION}"
@@ -26,7 +26,7 @@ VIAddVersionKey "LegalCopyright" "${APPNAME}"
 !define MUI_UNICON "icon.ico"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Welcome to ${APPNAME} Setup"
-!define MUI_WELCOMEPAGE_TEXT "This will install ${APPNAME} (v${VERSION}) on your computer: missions 1-5 of the campaign, with voice-over.$\r$\n$\r$\nA tactical stealth shooter. Parachute into enemy territory, sabotage, infiltrate, and get out alive.$\r$\n$\r$\nClick Next to continue."
+!define MUI_WELCOMEPAGE_TEXT "This will install ${APPNAME} (v${VERSION}) on your computer: missions 1-10 of the campaign, with voice-over.$\r$\n$\r$\nA tactical stealth shooter. Parachute into enemy territory, sabotage, infiltrate, and get out alive.$\r$\n$\r$\nClick Next to continue."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE}"
 !define MUI_FINISHPAGE_RUN_TEXT "Play ${APPNAME} now"
 !define MUI_FINISHPAGE_SHOWREADME "$INSTDIR\README.txt"

@@ -30,6 +30,7 @@ var target = null
 var think_t := 0.0
 var hurt_said_t := 0.0
 var name_tag: Label3D
+var cower_t := 0.0          # unarmed allies duck and stay put while there is shooting close by
 
 
 func _ready() -> void:
@@ -140,6 +141,8 @@ func order_toggle() -> void:
 func take_damage(amount: float, _from_pos: Vector3, _headshot := false, _kind := "bullet") -> bool:
 	if dead:
 		return false
+	if not armed and cower_t > 0.0:
+		amount *= 0.35       # crouched behind cover
 	hp -= amount * Game.ally_damage_mult()
 	if hp <= 0.0:
 		_die()
@@ -176,11 +179,19 @@ func _physics_process(delta: float) -> void:
 	if armed and think_t <= 0.0:
 		think_t = 0.35
 		target = _pick_target()
+	if not armed:
+		cower_t -= delta
+		if think_t <= 0.0:
+			think_t = 0.4
+			for e in get_tree().get_nodes_in_group("enemy"):
+				if e.state == e.State.ATTACK and e.global_position.distance_to(global_position) < 32.0:
+					cower_t = 4.0
+					break
 	var want := Vector3.ZERO
 	var to_p: Vector3 = player.global_position - global_position
 	to_p.y = 0.0
 	var d := to_p.length()
-	if following and d > 3.2:
+	if following and d > 3.2 and not (not armed and cower_t > 0.0 and d < 25.0):
 		var dest: Vector3 = player.global_position + (global_position - player.global_position).normalized() * 2.2
 		want = _nav_dir(dest) * (RUN if d > 7.0 else WALKSPD * 1.5)
 	if armed and target != null and is_instance_valid(target):
@@ -261,6 +272,9 @@ func _face(dir: Vector3, delta: float, spd: float) -> void:
 
 func _animate() -> void:
 	var hs := Vector2(velocity.x, velocity.z).length()
+	if not armed and cower_t > 0.0 and hs < 0.5:
+		_anim("knife_idle")      # low crouch
+		return
 	if armed and target != null and is_instance_valid(target) and hs < 0.5:
 		_anim("fire")
 	elif hs > 3.0:

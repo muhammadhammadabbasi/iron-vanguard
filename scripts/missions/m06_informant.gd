@@ -59,8 +59,12 @@ func _village() -> void:
 	place("chair", STATION.x + 6.0, STATION.z + 1.8, PI, "box", 0.12)
 	place("ammo_crate", STATION.x + 6.5, STATION.z - 4.5, 0.0, "box", 0.12)
 	pickup("medkit", ground(STATION + Vector3(6.0, 0, 4.5)))
+	for lp in [Vector3(4, 2.9, 2.5), Vector3(-4, 2.9, 3.0), Vector3(3, 2.9, -3.5), Vector3(-5, 2.9, -3.5)]:
+		var il := lamp_light(station.global_transform * lp, 1.3, 7.0)
+		il.light_color = Color(1.0, 0.92, 0.75)
 	# chief's office across the street
 	var chief := house(CHIEF, Vector3(9, 3.0, 7), [["w", 0.0, 1.4, 0.0, 2.2], ["s", 0.0, 1.4, 1.1, 2.0]], "red_brick", "pitched")
+	lamp_light(chief.global_transform * Vector3(0, 2.6, 0), 1.2, 7.0)
 	place("table", CHIEF.x + 1.5, CHIEF.z - 1.5, 0.0, "box", 0.12)
 	place("chair", CHIEF.x + 1.5, CHIEF.z - 0.7, PI, "box", 0.12)
 	var kp := ground(Vector3(CHIEF.x + 1.5, 0, CHIEF.z - 1.5)) + Vector3(0, 0.12 + 0.79, 0)
@@ -156,7 +160,7 @@ func start() -> void:
 	for i in 19:
 		Geo.mesh_box(bars, Vector3(0.04, 2.3, 0.04), Vector3(0.05, 1.15, -0.05 - i * 0.18), Fx.mats["metal"])
 	# Nadia waits in her cell
-	nadia = spawn_ally("nadia", "NADIA", STATION + Vector3(-5.5, 0, -3.8), false, 90.0, Color(0.95, 0.88, 0.85), "Nadia Varga was killed. The informant is lost.", false)
+	nadia = spawn_ally("nadia", "NADIA", STATION + Vector3(-5.5, 0, -3.8), false, 120.0, Color(0.95, 0.88, 0.85), "Nadia Varga was killed. The informant is lost.", false)
 	nadia.rotation.y = -PI / 2.0
 	step = 1
 	save_checkpoint()

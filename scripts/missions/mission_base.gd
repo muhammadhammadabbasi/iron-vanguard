@@ -630,6 +630,8 @@ func _on_ally_died(a) -> void:
 
 func _allies_update() -> void:
 	if allies.is_empty():
+		if hud.allies_lbl.text != "":
+			hud.set_allies("")
 		return
 	if Input.is_action_just_pressed("order") and player.controls_enabled:
 		var best = null

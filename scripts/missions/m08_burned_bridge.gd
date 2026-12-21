@@ -205,8 +205,8 @@ func _on_detonate() -> void:
 	for r in rails:
 		r.queue_free()
 	var tw := bridge.create_tween()
-	tw.tween_property(bridge, "rotation:z", 0.16, 2.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(bridge, "position:y", bridge.position.y - 6.0, 2.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(bridge, "rotation:z", 0.32, 2.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(bridge, "position:y", bridge.position.y - 11.0, 2.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_callback(func(): Fx.smoke_emitter(Vector3(0, WATER_Y, 0)))
 	if convoy_on:
 		convoy_stopped = true

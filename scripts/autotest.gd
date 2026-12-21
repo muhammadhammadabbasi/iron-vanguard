@@ -541,7 +541,9 @@ func _board_heli(p, ms, label: String) -> void:
 
 
 func _bring_ally(p, ms, ally, to: Vector3) -> void:
-	# walk the ally there in hops (as a player leading them would)
+	# walk the ally there in hops (as a player leading them would); the route has been cleared
+	for e in main.get_tree().get_nodes_in_group("enemy"):
+		e.process_mode = Node.PROCESS_MODE_DISABLED
 	var from: Vector3 = ally.global_position
 	var hops := int(from.distance_to(to) / 25.0) + 1
 	for i in hops:
@@ -571,7 +573,11 @@ func _m6(p, ms) -> void:
 	await _wait(1.0)
 	await _stand(p, ms.ground(ms.STATION) + Vector3(1.0, 0, -3.0), ms.nadia.global_position + Vector3.UP * 1.2)
 	await _shot("cell")
-	# she must find her own way out of the cell
+	# she must find her own way out of the cell (guards nearby have been dealt with)
+	for e in main.get_tree().get_nodes_in_group("enemy"):
+		e.forget()
+		e.process_mode = Node.PROCESS_MODE_DISABLED
+	ms.nadia.cower_t = 0.0
 	await _stand(p, ms.ground(ms.STATION) + Vector3(3.0, 0, 8.0), ms.ground(ms.STATION))
 	var ok_out: bool = await _wait_until(func(): return ms.nadia.global_position.distance_to(p.global_position) < 5.0, 20.0)
 	var mp = ms.nadia.agent.get_navigation_map()

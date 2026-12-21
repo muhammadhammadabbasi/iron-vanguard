@@ -79,6 +79,9 @@ func _camp() -> void:
 	Geo.solid_box(block, Vector3(0.2, 3.4, 3.4), Vector3(2.0, 1.7, -3.3), wall_m)
 	Geo.solid_box(block, Vector3(0.2, 3.4, 3.4), Vector3(2.0, 1.7, 3.3), wall_m)
 	place("chair", BLOCK.x - 2.0, BLOCK.z, PI / 2.0, "box", 0.12)
+	for lp in [Vector3(-3.5, 3.0, 0.0), Vector3(4.5, 3.0, 0.0)]:
+		var bl := lamp_light(block.global_transform * lp, 1.4, 8.0)
+		bl.light_color = Color(0.85, 0.95, 1.0)
 	place("table", BLOCK.x - 3.4, BLOCK.z, 0.0, "box", 0.12)
 	# generator + fuel
 	if Models.has("generator"):
