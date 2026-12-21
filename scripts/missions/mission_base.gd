@@ -4,6 +4,8 @@ extends Node3D
 signal completed(stats: Dictionary)
 
 const TerrainScript = preload("res://scripts/world/terrain.gd")
+const AllyScript = preload("res://scripts/ai/ally.gd")
+const SniperCoverScript = preload("res://scripts/ai/sniper_cover.gd")
 const EnemyScript = preload("res://scripts/ai/enemy.gd")
 const AlarmScript = preload("res://scripts/world/alarm_system.gd")
 const AlarmPanelScript = preload("res://scripts/world/alarm_panel.gd")
@@ -102,6 +104,7 @@ func _process(delta: float) -> void:
 	t += delta
 	_dialogue(delta)
 	_step(delta)
+	_allies_update()
 	_cine_update(delta)
 	_safety_net()
 	_air_clarity()
@@ -441,20 +444,26 @@ func road(points: Array, width := 6.0, tex := "asphalt_02") -> void:
 	terrain.add_road(points, width, tex)
 
 
-func lamp_light(pos: Vector3, energy := 2.0, rng_m := 16.0) -> void:
+func lamp_light(pos: Vector3, energy := 2.0, rng_m := 16.0) -> OmniLight3D:
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.75, 0.45)
 	l.light_energy = energy
 	l.omni_range = rng_m
 	add_child(l)
 	l.position = pos
+	return l
 
 
 # ================================================================ actors
 
+## "militia" (Red Jackal olive) or "task_force" (black SWAT kit: Brandt's men in Act II)
+var enemy_uniform := "militia"
+
+
 func spawn_enemy(pos: Vector3, look := Vector3.ZERO, patrol := [], stationary := false, groups := []):
 	var e = EnemyScript.new()
 	e.stationary = stationary
+	e.uniform = enemy_uniform
 	var pts := []
 	for p in patrol:
 		pts.append(ground(p))
@@ -588,8 +597,81 @@ func save_checkpoint() -> void:
 	hud.notify("CHECKPOINT")
 
 
+# ---------------------------------------------------------------- friendly characters
+
+var allies: Array = []
+var ally_fail_text := {}     # ally -> text shown on the failed screen
+
+
+func spawn_ally(char_id: String, label: String, pos: Vector3, armed := false, max_hp := 100.0, tint := Color(1, 1, 1), fail_text := "", following := true):
+	var a = AllyScript.new()
+	a.char_id = char_id
+	a.display_name = label
+	a.armed = armed
+	a.max_hp = max_hp
+	a.tint = tint
+	a.following = following
+	actors.add_child(a)
+	a.global_position = ground(pos) + Vector3.UP * 0.1
+	allies.append(a)
+	ally_fail_text[a] = fail_text if fail_text != "" else "%s was killed." % label.capitalize()
+	a.died.connect(_on_ally_died)
+	return a
+
+
+func _on_ally_died(a) -> void:
+	if done or player.dead:
+		return
+	hud.fail_reason = ally_fail_text.get(a, "Your team mate was killed.")
+	get_tree().create_timer(1.6, false).timeout.connect(func():
+		if not done and not player.dead:
+			player._die())
+
+
+func _allies_update() -> void:
+	if allies.is_empty():
+		return
+	if Input.is_action_just_pressed("order") and player.controls_enabled:
+		var best = null
+		var bd := 18.0
+		for a in allies:
+			if not a.dead and a.global_position.distance_to(player.global_position) < bd:
+				bd = a.global_position.distance_to(player.global_position)
+				best = a
+		if best != null:
+			best.order_toggle()
+			hud.notify("%s: %s" % [best.display_name, "FOLLOWING" if best.following else "WAITING HERE"])
+			Sfx.voice("m6_kade_follow" if best.following else "m6_kade_wait")
+	var txt := ""
+	for a in allies:
+		if a.dead:
+			continue
+		txt += "%s  %d%%  %s\n" % [a.display_name, int(100.0 * a.hp / a.max_hp), "FOLLOW" if a.following else "WAIT"]
+	hud.set_allies(txt + "[T] ORDER FOLLOW / WAIT" if txt != "" else "")
+
+
+## True when every living ally is within `radius` of `pos` (for boarding, exits...).
+func allies_near(pos: Vector3, radius := 14.0) -> bool:
+	for a in allies:
+		if not a.dead and a.global_position.distance_to(pos) > radius:
+			return false
+	return true
+
+
 func respawn() -> void:
 	player.respawn(checkpoint)
+	var i := 0
+	for a in allies:
+		a.dead = false
+		a.hp = a.max_hp
+		a.add_to_group("ally")
+		a.collision_layer = a.ALLY_LAYER
+		a.name_tag.visible = true
+		a.following = true
+		a.cur_anim = ""
+		a.global_position = checkpoint.pos + Vector3(1.5 + i, 0.2, 1.5)
+		a._anim("idle" if a.armed else "idle_free")
+		i += 1
 	for e in get_tree().get_nodes_in_group("enemy"):
 		e.forget()
 	alarm.stop()
@@ -618,6 +700,23 @@ func call_extraction(lz: Vector3, from: Vector3, yaw: float, raven_line: String)
 func _board() -> void:
 	if done:
 		return
+	if not allies_near(heli.global_position, 16.0):
+		hud.notify("BRING YOUR TEAM MATE TO THE HELICOPTER FIRST")
+		get_tree().create_timer(1.0, false).timeout.connect(func():
+			for it in get_tree().get_nodes_in_group("interactable"):
+				if it.prompt.begins_with("Hold [E] to board"):
+					it.enabled = true)
+		return
+	var seat := 0
+	for a in allies:
+		if a.dead:
+			continue
+		a.set_physics_process(false)
+		a.reparent(heli)
+		a.position = heli.door_spot() + Vector3(-0.9, 0.0, 1.0 + seat)
+		a.rotation = Vector3(0, -PI / 2.0, 0)
+		a.name_tag.visible = false
+		seat += 1
 	player.ride(heli, heli.door_spot(), true, -PI / 2.0)
 	ride_cinematic(heli)
 	hud.cinematic(true)

@@ -155,7 +155,7 @@ func show_menu() -> void:
 	box.add_child(UI.button("CONTROLS", _show_controls))
 	box.add_child(UI.button("CREDITS", _show_credits))
 	box.add_child(UI.button("EXIT GAME", func(): get_tree().quit()))
-	var foot := UI.label("v0.5  -  Missions 1-5 of 20  -  F11 toggles fullscreen", 13, Color(0.7, 0.7, 0.68), false)
+	var foot := UI.label("v0.6  -  Missions 1-10 of 20  -  F11 toggles fullscreen", 13, Color(0.7, 0.7, 0.68), false)
 	UI.place(foot, Control.PRESET_BOTTOM_LEFT, 80, -44, 800, -20)
 	menu_layer.add_child(foot)
 	panel = Control.new()
@@ -187,13 +187,23 @@ func _clear_panel() -> Control:
 func _show_missions() -> void:
 	var v := _clear_panel()
 	v.add_child(UI.label("CAMPAIGN", 22, UI.ACCENT, false, UI.heavy_font(5, 0.6)))
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(sc)
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 6)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(list)
+	var acts := {1: "ACT I  -  THE LIST", 6: "ACT II  -  BETRAYAL", 11: "ACT III  -  GHOST", 16: "ACT IV  -  DEAD HAND"}
 	for m in Game.MISSIONS:
+		if acts.has(m.id):
+			list.add_child(UI.label(acts[m.id], 14, Color(0.85, 0.75, 0.5), false, UI.heavy_font(4, 0.4)))
 		var unlocked: bool = m.id <= Game.unlocked
-		var b := UI.button("%02d   %s" % [m.id, m.name], func(): _briefing(m.id), 490)
+		var b := UI.button("%02d   %s   -   %s" % [m.id, m.name, m.place], func(): _briefing(m.id), 490)
 		b.disabled = not unlocked
-		v.add_child(b)
-		v.add_child(UI.label("      " + m.place + ("" if unlocked else "   (locked)"), 14, Color(0.7, 0.7, 0.68), false))
-	v.add_child(UI.label("\nMissions 4-20 arrive in the next updates.", 14, Color(0.6, 0.6, 0.58), false))
+		list.add_child(b)
+	v.add_child(UI.label("Missions 11-20 (Acts III and IV) arrive in the next updates.", 13, Color(0.6, 0.6, 0.58), false))
 
 
 func _show_settings() -> void:
@@ -248,7 +258,7 @@ func _show_controls() -> void:
 	var v := _clear_panel()
 	v.add_child(UI.label("CONTROLS", 22, UI.ACCENT, false, UI.heavy_font(5, 0.6)))
 	var rows := [["Move", "W A S D"], ["Fire / Aim", "Left / Right mouse"], ["Reload", "R"], ["Weapons", "1-5 or mouse wheel"],
-		["Sprint / Crouch / Jump", "Shift / C / Space"], ["Grenade", "G"], ["Medkit", "H"], ["Binoculars", "B"],
+		["Sprint / Crouch / Jump", "Shift / C / Space"], ["Grenade", "G"], ["Medkit", "H"], ["Binoculars", "B"], ["Team mate: wait / follow", "T"],
 		["Satellite map", "Hold M or Tab"], ["Interact", "Hold E"], ["Parachute", "Space (open), A/D steer"], ["Pause", "Esc"]]
 	for r in rows:
 		var hb := HBoxContainer.new()

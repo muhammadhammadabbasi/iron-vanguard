@@ -233,6 +233,7 @@ var notify_t := 0.0
 var alarm_lbl: Label
 var alt_lbl: Label
 var timer_lbl: Label
+var allies_lbl: Label
 var fail_reason := ""
 var scope: ScopeOverlay
 var binoc: BinocOverlay
@@ -309,6 +310,9 @@ func setup(p, m) -> void:
 	timer_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	timer_lbl.visible = false
 	root.add_child(timer_lbl)
+	allies_lbl = UI.label("", 13, Color(0.6, 0.9, 1.0), true, UI.heavy_font(4, 0.4))
+	UI.place(allies_lbl, Control.PRESET_BOTTOM_LEFT, 30, -210, 420, -146)
+	root.add_child(allies_lbl)
 	for i in 2:
 		var bar := ColorRect.new()
 		bar.color = Color(0, 0, 0)
@@ -750,6 +754,11 @@ func show_pause(on: bool) -> void:
 		_panel("PAUSED", "Mission %d: %s   |   Difficulty: %s" % [info.id, info.name, Game.difficulty_name()], [
 			["RESUME", resume_pressed], ["RESTART MISSION", restart_pressed],
 			["QUIT TO MAIN MENU", menu_pressed], ["EXIT GAME", quit_pressed]])
+
+
+func set_allies(txt: String) -> void:
+	if allies_lbl.text != txt:
+		allies_lbl.text = txt
 
 
 ## Countdown shown at the top of the screen. Pass a negative value to hide it.

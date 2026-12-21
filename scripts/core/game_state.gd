@@ -23,6 +23,21 @@ const MISSIONS := [
 	{"id": 5, "name": "IRON RAIL", "script": "res://scripts/missions/m05_iron_rail.gd",
 		"place": "Iron Rail freight yard", "time": "2340 HRS",
 		"brief": "The warhead casings leave tonight by train. Find wagon VK-4417 in the floodlit rail yard and plant a tracker on it. When the train leaves the yard locks down: get out through the east culvert before the timer runs out."},
+	{"id": 6, "name": "THE INFORMANT", "script": "res://scripts/missions/m06_informant.gd",
+		"place": "Dravo village police station", "time": "0620 HRS",
+		"brief": "ACT II - BETRAYAL. Nadia Varga, the rail clerk who gave us the warhead train, has been arrested. Take the cell keys from the police chief's office, free her from the station's cell and escort her alive to Raven at the old mill. Press [T] to tell her to wait or follow."},
+	{"id": 7, "name": "GHOST AIRFIELD", "script": "res://scripts/missions/m07_ghost_airfield.gd",
+		"place": "Ghost Airfield", "time": "1910 HRS",
+		"brief": "Lt. Rauf covers you with a sniper rifle from the north ridge. Plant C4 on both fuel depots, then download the flight logs in the hangar office. Return to Rauf on the ridge."},
+	{"id": 8, "name": "BURNED BRIDGE", "script": "res://scripts/missions/m08_burned_bridge.gd",
+		"place": "Vel river bridge", "time": "0750 HRS",
+		"brief": "An armoured convoy will cross the Vel river bridge in four minutes. Rig both bridge piers with C4, get to the detonator on the west hill and drop the bridge before the convoy crosses."},
+	{"id": 9, "name": "BLACK SITE", "script": "res://scripts/missions/m09_black_site.gd",
+		"place": "Morvan forest prison camp", "time": "0140 HRS",
+		"brief": "Rauf is held in the interrogation block of a forest prison camp. Cut the generator to kill the searchlights, take the commandant's keycard, free Rauf and get both of you to Raven in the clearing."},
+	{"id": 10, "name": "BETRAYAL", "script": "res://scripts/missions/m10_betrayal.gd",
+		"place": "Forest safehouse", "time": "1830 HRS",
+		"brief": "Debrief with Colonel Brandt at the forest safehouse. Wait for the Colonel."},
 ]
 
 var difficulty := 1
@@ -30,7 +45,7 @@ var sensitivity := 0.3
 var fullscreen := true
 var quality := 1
 var volume := 0.9
-var unlocked := 5
+var unlocked := 10
 var current_mission := 1
 var skip_menu := false
 
@@ -49,6 +64,11 @@ func enemy_damage_mult() -> float:
 
 func enemy_accuracy_mult() -> float:
 	return ACC_MULT[difficulty]
+
+
+## How hard friendly characters (escorts, rescued team mates) get hit, by difficulty.
+func ally_damage_mult() -> float:
+	return [0.45, 0.65, 0.9][clampi(difficulty, 0, 2)]
 
 
 func difficulty_name() -> String:
@@ -127,7 +147,7 @@ func _load() -> void:
 	fullscreen = bool(cf.get_value("game", "fullscreen", true))
 	quality = clampi(int(cf.get_value("game", "quality", 1)), 0, 2)
 	volume = clampf(float(cf.get_value("game", "volume", 0.9)), 0.0, 1.0)
-	unlocked = clampi(int(cf.get_value("progress", "unlocked", 5)), 5, MISSIONS.size())
+	unlocked = clampi(int(cf.get_value("progress", "unlocked", 10)), 10, MISSIONS.size())
 
 
 func _input(event: InputEvent) -> void:
@@ -150,6 +170,7 @@ func _setup_inputs() -> void:
 	_bind_keys("grenade", [KEY_G])
 	_bind_keys("medkit", [KEY_H])
 	_bind_keys("binoculars", [KEY_B])
+	_bind_keys("order", [KEY_T])
 	_bind_keys("map", [KEY_M, KEY_TAB])
 	_bind_keys("pause", [KEY_ESCAPE, KEY_P])
 	_bind_keys("slot1", [KEY_1])

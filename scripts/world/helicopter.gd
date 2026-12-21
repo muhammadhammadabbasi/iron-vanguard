@@ -7,16 +7,18 @@ signal departed
 var rotors: Array = []      # [node, axis, speed]
 var sound: AudioStreamPlayer3D
 var body: Node3D
+var model_id := "blackhawk"
+var body_yaw := PI     # Black Hawk: the model's nose points +Z; this node flies along -Z
 var spin := 1.0
 
 
 func _ready() -> void:
 	body = Node3D.new()
 	add_child(body)
-	body.rotation.y = PI    # the model's nose points +Z; this node flies along -Z
-	var src := Models.make("blackhawk")
+	body.rotation.y = body_yaw
+	var src := Models.make(model_id)
 	# split rotor meshes from the fuselage so they can spin
-	var ab: AABB = Models.aabb("blackhawk")
+	var ab: AABB = Models.aabb(model_id)
 	for mi in src.get_children():
 		var a: AABB = mi.transform * mi.mesh.get_aabb()
 		var rotor := a.size.y < 0.6 and maxf(a.size.x, a.size.z) > 10.0 and a.get_center().y > ab.size.y * 0.55

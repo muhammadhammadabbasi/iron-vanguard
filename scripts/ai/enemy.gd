@@ -45,6 +45,7 @@ var home := Vector3.ZERO
 var home_yaw := 0.0
 var voice_index := 1
 var sight_range := 38.0
+var uniform := "militia"
 var alerted := false        # alarm is on: brisk patrols, sharper eyes, but nobody homes in on the player
 var search_t := 0.0
 var noticed_bodies := {}
@@ -79,7 +80,8 @@ func _ready() -> void:
 	model = Models.character("swat")
 	model.rotation.y = PI   # Mixamo characters face +Z; our soldiers face -Z
 	add_child(model)
-	_militia_tint(model)
+	if uniform == "militia":
+		_militia_tint(model)
 	skel = model.get_node_or_null(Models.skeleton_path("swat"))
 	ap = AnimationPlayer.new()
 	model.add_child(ap)
@@ -344,7 +346,16 @@ func _shoot() -> void:
 			Sfx.shout("reload", global_position, voice_index)
 		return
 	var from := muzzle_pos()
-	var target: Vector3 = player.get_aim_point()
+	# sometimes the shot goes at a friendly character (escort, rescued team mate) near the player
+	var victim = player
+	for a in get_tree().get_nodes_in_group("ally"):
+		var da: float = a.global_position.distance_to(global_position)
+		if da < 35.0 and (da < global_position.distance_to(player.global_position) - 2.0 or randf() < 0.3):
+			var qa := PhysicsRayQueryParameters3D.create(from, a.get_aim_point(), 1, [get_rid()])
+			if get_world_3d().direct_space_state.intersect_ray(qa).is_empty():
+				victim = a
+				break
+	var target: Vector3 = victim.get_aim_point()
 	var dist := from.distance_to(target)
 	Sfx.play3d("enemy_shot", from, -2.0, 180.0)
 	Fx.muzzle_flash(from)
@@ -357,19 +368,23 @@ func _shoot() -> void:
 		acc *= 0.8
 	if player.crouching:
 		acc *= 0.8
+	if victim != player:
+		acc *= 0.7
 	var hit_player := randf() < acc
 	var aim := target
 	if not hit_player:
 		var off := Vector3(randf_range(-1, 1), randf_range(-0.6, 0.9), randf_range(-1, 1)).normalized()
 		aim = target + off * randf_range(0.6, 1.6)
 	var dir := (aim - from).normalized()
-	var q := PhysicsRayQueryParameters3D.create(from, from + dir * 250.0, 1 | 2, [get_rid()])
+	var q := PhysicsRayQueryParameters3D.create(from, from + dir * 250.0, 1 | 2 | 16, [get_rid()])
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	var end := from + dir * 250.0
 	if not hit.is_empty():
 		end = hit.position
 		if hit.collider == player:
 			player.take_damage(randf_range(7.0, 10.0), global_position, false, "bullet")
+		elif hit.collider.is_in_group("ally"):
+			hit.collider.take_damage(randf_range(7.0, 10.0), global_position, false, "bullet")
 		else:
 			Fx.impact(end, hit.normal, false)
 	if not hit_player:

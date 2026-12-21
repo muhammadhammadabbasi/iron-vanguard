@@ -50,6 +50,14 @@ const DEFS := {
 	"locomotive": {"path": SF + "locomotive_d89f7d/locomotive.glb", "size": 17.0, "axis": "length", "anchor": "bottom"},
 	"boxcar": {"path": SF + "railway_boxcar_freight_wagon_detailed_3d_model_6cede4/railway_boxcar_freight_wagon_detailed_3d_model.glb", "size": 14.5, "axis": "length", "anchor": "bottom"},
 	"flatcar": {"path": SF + "train_flatcar_d75522/train_flatcar.glb", "size": 14.5, "axis": "length", "anchor": "bottom"},
+	"bridge": {"path": SF + "granat_kamp_eisenbahnbr_cke_stiefern_2006_ab1253/granat_kamp_eisenbahnbr_cke_stiefern_2006.glb", "size": 60.0, "axis": "length", "anchor": "bottom"},
+	"control_tower": {"path": SF + "air_traffic_control_tower_84f215/air_traffic_control_tower.glb", "size": 22.0, "axis": "height", "anchor": "bottom"},
+	"mig23": {"path": SF + "mig_23_mld_7a13c9/mig_23_mld.glb", "size": 16.7, "axis": "length", "anchor": "bottom"},
+	"spotlight": {"path": SF + "vintage_spotlight_b75d86/vintage_spotlight.glb", "size": 1.6, "axis": "height", "anchor": "bottom"},
+	"generator": {"path": SF + "diesel_generator_7a0b72/diesel_generator.glb", "size": 3.2, "axis": "length", "anchor": "bottom"},
+	"police_car": {"path": SF + "fairheaven_lt_80_cop_cruiser_low_poly_model_61766c/fairheaven_lt_80_cop_cruiser_low_poly_model.glb", "size": 5.2, "axis": "length", "anchor": "bottom"},
+	"cell_door": {"path": SF + "prison_cell_door_f8148f/prison_cell_door.glb", "size": 2.2, "axis": "height", "anchor": "bottom"},
+	"barracks": {"path": SF + "small_barracks_6bf1d1/small_barracks.glb", "size": 14.0, "axis": "length", "anchor": "bottom"},
 	"barrier": {"path": SF + "jersey_barrier_b52246/jersey_barrier.glb", "size": 2.0, "axis": "length", "anchor": "bottom"},
 	"crates": {"path": SF + "crates_and_barrels_5ae3c7/crates_and_barrels.glb", "size": 2.6, "axis": "length", "anchor": "bottom"},
 	"ammo_crate": {"path": SF + "old_ammo_crate_6a834e/old_ammo_crate.glb", "size": 1.0, "axis": "length", "anchor": "bottom"},
@@ -72,6 +80,7 @@ const ANIMS := {
 	"idle": ["Ch15_nonPBR@Rifle Idle.fbx", true],
 	"walk": ["Ch15_nonPBR@Rifle Walk.fbx", true],
 	"run": ["Ch15_nonPBR@Rifle Run.fbx", true],
+	"run_free": ["Ch15_nonPBR@Run Forward.fbx", true],
 	"fire": ["Ch15_nonPBR@Firing Rifle.fbx", true],
 	"reload": ["Ch15_nonPBR@Reload.fbx", false],
 	"death_front": ["Ch15_nonPBR@Death From Front Headshot.fbx", false],
@@ -92,6 +101,10 @@ const CHARACTERS := {
 	"malik": {"path": "res://assets/characters/malik/malik_ch18.fbx", "skel": "Skeleton3D"},
 	"swat": {"path": "res://assets/characters/enemy/enemy_swat.fbx", "skel": "Skeleton3D"},
 	"kade": {"path": "res://assets/characters/player/player_ch15.glb", "skel": "Skeleton3D"},
+	# Act II cast (stand-ins until their own Mixamo characters are uploaded)
+	"rauf": {"path": "res://assets/characters/player/player_ch15.glb", "skel": "Skeleton3D"},
+	"nadia": {"path": "res://assets/characters/malik/malik_ch18.fbx", "skel": "Skeleton3D"},
+	"brandt": {"path": "res://assets/characters/enemy/enemy_swat.fbx", "skel": "Skeleton3D"},
 }
 
 var _parts := {}      # id -> {"parts": [[mesh, xform, mats]], "aabb": AABB}

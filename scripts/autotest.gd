@@ -31,6 +31,20 @@ func _shot(name: String) -> void:
 	_log("screenshot " + name)
 
 
+## A single key tap delivered as an input event (so "just pressed" fires on the next frame).
+func _tap(action: String) -> void:
+	var ev := InputEventAction.new()
+	ev.action = action
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await _wait(0.15)
+	var up := InputEventAction.new()
+	up.action = action
+	up.pressed = false
+	Input.parse_input_event(up)
+	await _wait(0.1)
+
+
 func _hold(action: String, secs: float) -> void:
 	var tt := 0.0
 	while tt < secs:
@@ -101,6 +115,16 @@ func run(m) -> void:
 			await _m4(p, ms)
 		5:
 			await _m5(p, ms)
+		6:
+			await _m6(p, ms)
+		7:
+			await _m7(p, ms)
+		8:
+			await _m8(p, ms)
+		9:
+			await _m9(p, ms)
+		10:
+			await _m10(p, ms)
 	_finish()
 
 
@@ -321,6 +345,7 @@ func _m3(p, ms) -> void:
 
 func _use(p, it_pos: Vector3, from: Vector3, secs: float) -> void:
 	await _stand(p, from, it_pos)
+	await _wait(0.25)
 	await _hold("interact", secs)
 	await _wait(0.4)
 
@@ -505,3 +530,283 @@ func _probe(p, ms) -> void:
 		await _stand(p, a + Vector3(-9, 0, 1), a + Vector3.UP * 1.0)
 		await _wait(0.5)
 		await _shot("antenna_base")
+
+
+
+func _board_heli(p, ms, label: String) -> void:
+	_check(await _wait_until(func(): return ms.heli_ready, 45.0), "helicopter landed")
+	await _stand(p, ms.heli.global_position + ms.heli.global_transform.basis.x * 2.6, ms.heli.global_position)
+	await _hold("interact", 1.0)
+	_check(await _wait_until(func(): return ms.done, 14.0), label + " complete")
+
+
+func _bring_ally(p, ms, ally, to: Vector3) -> void:
+	# walk the ally there in hops (as a player leading them would)
+	var from: Vector3 = ally.global_position
+	var hops := int(from.distance_to(to) / 25.0) + 1
+	for i in hops:
+		var pt: Vector3 = ms.ground(from.lerp(to, float(i + 1) / hops))
+		p.global_position = pt + Vector3.UP * 0.3
+		await _wait_until(func(): return ally.global_position.distance_to(pt) < 6.0, 12.0)
+		if ally.global_position.distance_to(pt) >= 6.0:
+			ally.global_position = pt + Vector3(1.5, 0.3, 1.5)    # path blocked by a test shortcut
+
+
+func _m6(p, ms) -> void:
+	await _wait(3.0)
+	await _shot("start")
+	p.god = true
+	_check(ms.nadia != null and not ms.nadia.following, "Nadia waits in her cell")
+	var cell_it := _interactables("Hold [E] to unlock the cell")
+	_check(cell_it.size() == 1, "cell door can be unlocked")
+	var cp: Vector3 = cell_it[0].global_position
+	await _use(p, cp, Vector3(cp.x + 1.2, ms.h(cp.x, cp.z), cp.z), 2.0)
+	_check(not ms.freed, "cell stays locked without the keys")
+	var kp: Vector3 = ms.ground(Vector3(ms.CHIEF.x + 1.5, 0, ms.CHIEF.z - 1.5)) + Vector3(0, 0.9, 0)
+	await _use(p, kp, ms.ground(Vector3(ms.CHIEF.x + 1.5, 0, ms.CHIEF.z - 0.1)), 1.5)
+	_check(ms.has_keys, "cell keys taken")
+	await _wait(0.8)
+	await _use(p, cp, Vector3(cp.x + 1.2, ms.h(cp.x, cp.z), cp.z), 2.2)
+	_check(ms.freed and ms.nadia.following, "Nadia freed and following")
+	await _wait(1.0)
+	await _stand(p, ms.ground(ms.STATION) + Vector3(1.0, 0, -3.0), ms.nadia.global_position + Vector3.UP * 1.2)
+	await _shot("cell")
+	# she must find her own way out of the cell
+	await _stand(p, ms.ground(ms.STATION) + Vector3(3.0, 0, 8.0), ms.ground(ms.STATION))
+	var ok_out: bool = await _wait_until(func(): return ms.nadia.global_position.distance_to(p.global_position) < 5.0, 20.0)
+	var mp = ms.nadia.agent.get_navigation_map()
+	for q in [Vector3(-4.5, 0, -3.5), Vector3(-1.5, 0, -2.75), Vector3(2, 0, -3.5), Vector3(0, 0, -0.5), Vector3(2, 0, 3), Vector3(3, 0, 8)]:
+		var gp: Vector3 = ms.ground(ms.STATION + q)
+		var path := NavigationServer3D.map_get_path(mp, ms.ground(ms.STATION + Vector3(-5.5, 0, -3.8)), gp, true)
+		_log("nav from cell to %s: %d pts, end %s, closest %s" % [q, path.size(), path[path.size() - 1] if path.size() > 0 else "-", NavigationServer3D.map_get_closest_point(mp, gp)])
+	_log("nadia at %s player %s path_end %s reachable %s" % [ms.nadia.global_position, p.global_position, ms.nadia.agent.get_final_position(), ms.nadia.agent.is_target_reachable()])
+	_check(ok_out, "Nadia walks out of the station after Kade")
+	# order: wait / follow
+	_log("before order: following=%s dist=%.1f" % [ms.nadia.following, ms.nadia.global_position.distance_to(p.global_position)])
+	await _tap("order")
+	_log("after order: following=%s" % ms.nadia.following)
+	_check(not ms.nadia.following, "[T] tells Nadia to wait")
+	await _tap("order")
+	_check(ms.nadia.following, "[T] tells Nadia to follow")
+	for e in main.get_tree().get_nodes_in_group("enemy"):
+		e.forget()
+	await _bring_ally(p, ms, ms.nadia, ms.LZ + Vector3(-12, 0, 6))
+	await _shot("escort")
+	# refusing to board without her
+	ms.nadia.global_position = ms.ground(ms.STATION)
+	ms.nadia.following = false
+	_check(await _wait_until(func(): return ms.heli_ready, 45.0), "helicopter landed")
+	await _stand(p, ms.heli.global_position + ms.heli.global_transform.basis.x * 2.6, ms.heli.global_position)
+	Input.action_press("interact")
+	await _wait(0.1)
+	_log("interact pressed? %s" % Input.is_action_pressed("interact"))
+	await _hold("interact", 1.0)
+	await _wait(0.5)
+	_check(not ms.done and p.mode != 3, "cannot leave without Nadia")
+	ms.nadia.global_position = ms.heli.global_position + ms.heli.global_transform.basis.x * 4.0
+	ms.nadia.following = true
+	await _stand(p, ms.heli.global_position + ms.heli.global_transform.basis.x * 12.0, ms.heli.global_position)
+	await _wait(1.6)
+	await _stand(p, ms.heli.global_position + ms.heli.global_transform.basis.x * 2.6, ms.heli.global_position)
+	await _hold("interact", 1.0)
+	_log("board2: nadia %s heli %s near=%s prompts=%s mode=%s" % [ms.nadia.global_position, ms.heli.global_position, ms.allies_near(ms.heli.global_position, 16.0), _interactables("Hold [E] to board").map(func(i): return [i.enabled, i.inside, i.progress, i.global_position.distance_to(p.global_position)]), p.mode])
+	_check(await _wait_until(func(): return ms.done, 14.0), "mission 6 complete with Nadia aboard")
+
+
+func _m7(p, ms) -> void:
+	await _wait(3.0)
+	await _shot("start")
+	await _stand(p, ms.ground(ms.START), ms.ground(Vector3(0, 0, -60)))
+	await _wait(0.5)
+	await _shot("ridge_view")
+	# Rauf's cover: a guard on the apron starts hunting -> Rauf should drop him
+	var tgt = null
+	for e in main.get_tree().get_nodes_in_group("enemy"):
+		if not e.stationary and e.global_position.distance_to(ms.rauf.global_position) < 330.0:
+			var q := PhysicsRayQueryParameters3D.create(ms.rauf.eye(), e.global_position + Vector3.UP * 1.6, 1)
+			if p.get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+				tgt = e
+				break
+	_check(tgt != null, "Rauf can see guards on the airfield from the ridge")
+	if tgt != null:
+		tgt.state = tgt.State.ALERT
+		tgt.last_known = tgt.global_position
+		_check(await _wait_until(func(): return ms.rauf.kills >= 1, 15.0), "Rauf snipes a hunting guard (%d kills)" % ms.rauf.kills)
+	p.god = true
+	for e in main.get_tree().get_nodes_in_group("enemy"):
+		e.forget()
+	for spot in [ms.FUEL_A, ms.FUEL_B]:
+		var ip: Vector3 = ms.ground(spot) + Vector3(0, 1.0, 5.0)
+		await _use(p, ip, ms.ground(spot) + Vector3(0, 0, 6.5), 3.5)
+	_check(ms.c4_a and ms.c4_b, "both fuel depots rigged")
+	await _stand(p, ms.ground(ms.FUEL_A) + Vector3(-30, 0, 60), ms.ground(ms.FUEL_A))
+	_check(await _wait_until(func(): return ms.fuel_done, 14.0), "fuel depots destroyed")
+	await _wait(1.5)
+	await _shot("fuel_fire")
+	var lp: Vector3 = ms.ground(Vector3(ms.OFFICE.x + 3.0, 0, ms.OFFICE.z - 2.5)) + Vector3(0, 0.9, 0)
+	await _use(p, lp, ms.ground(Vector3(ms.OFFICE.x + 3.0, 0, ms.OFFICE.z - 1.0)), 4.5)
+	_check(ms.logs_done, "flight logs downloaded")
+	await _stand(p, ms.ground(ms.RIDGE) + Vector3(0, 0, 8), ms.ground(Vector3(0, 0, -60)))
+	_check(ms.exfil_said, "back on the ridge with Rauf")
+	_check(await _wait_until(func(): return ms.done, 60.0), "mission 7 complete")
+
+
+func _m8(p, ms) -> void:
+	await _wait(3.0)
+	await _shot("start")
+	_check(main.hud.timer_lbl.visible, "convoy countdown shown")
+	await _stand(p, ms.ground(Vector3(-70, 0, 30)), Vector3(0, ms.ROAD_H, 0))
+	await _wait(0.5)
+	await _shot("bridge")
+	# walk across the bridge deck
+	p.global_position = Vector3(-25, ms.ROAD_H + 1.0, 0)
+	await _wait(1.0)
+	_check(absf(p.global_position.y - ms.ROAD_H) < 1.2, "bridge deck carries the player (y %.1f)" % p.global_position.y)
+	p.god = true
+	for e in main.get_tree().get_nodes_in_group("enemy"):
+		e.forget()
+	# detonator refuses before the charges
+	var det: Vector3 = ms.ground(ms.DET) + Vector3(0, 0.85, 0)
+	await _use(p, det, ms.ground(ms.DET) + Vector3(0, 0, 1.4), 1.0)
+	_check(not ms.blown, "detonator needs both charges")
+	await _use(p, Vector3(-24.0, ms.h(-24, 4.5) + 1.0, 4.5), Vector3(-24.0, ms.h(-24, 6.0), 6.0), 3.5)
+	await _use(p, Vector3(24.0, ms.h(24, -4.5) + 1.0, -4.5), Vector3(24.0, ms.h(24, -6.0), -6.0), 3.5)
+	_check(ms.c4_w and ms.c4_e, "both piers rigged")
+	ms.clock = ms.CONVOY_TIME - 40.0
+	await _wait(1.0)
+	_check(ms.convoy.size() == 3, "convoy on the road")
+	await _wait(8.0)
+	await _stand(p, ms.ground(ms.DET) + Vector3(0, 0, 1.4), Vector3(60, ms.ROAD_H, 0))
+	await _shot("convoy")
+	await _stand(p, ms.ground(ms.DET) + Vector3(0, 0, 1.4), det)
+	await _hold("interact", 1.0)
+	_check(ms.blown, "bridge blown")
+	await _wait(3.0)
+	await _stand(p, ms.ground(ms.DET) + Vector3(0, 0, 1.4), Vector3(0, 0, 0))
+	await _shot("bridge_down")
+	_check(ms.convoy_x > 40.0, "convoy stopped short of the bridge (x %.0f)" % ms.convoy_x)
+	_check(await _wait_until(func(): return ms.ambush_started, 40.0), "Rauf's position is overrun")
+	await _wait(1.0)
+	for e in main.get_tree().get_nodes_in_group("enemy"):
+		e.take_damage(999.0, e.global_position)
+	await _wait(1.0)
+	var rp: Vector3 = ms.ground(ms.RAUF_POS) + Vector3(1.0, 0.8, 0.5)
+	await _use(p, rp, ms.ground(ms.RAUF_POS) + Vector3(1.0, 0, 2.2), 1.6)
+	_check(ms.found_rifle, "found Rauf's rifle")
+	_check(await _wait_until(func(): return ms.done, 40.0), "mission 8 complete")
+
+
+func _m9(p, ms) -> void:
+	await _wait(3.0)
+	await _shot("start")
+	await _stand(p, ms.ground(Vector3(-20, 0, 90)), ms.ground(Vector3.ZERO) + Vector3.UP * 4.0)
+	await _wait(0.6)
+	await _shot("camp_lit")
+	p.god = true
+	for e in main.get_tree().get_nodes_in_group("enemy"):
+		e.forget()
+	# searchlight: stand in a beam -> alarm
+	var sl = ms.searchlights[0][1]
+	ms.searchlights[0][3] = ms.searchlights[0][0].rotation.y
+	ms.searchlights[0][2] = -ms.t * 0.32
+	await _wait(0.1)
+	var bq := PhysicsRayQueryParameters3D.create(sl.global_position, sl.global_position - sl.global_transform.basis.z * 90.0, 1)
+	var bh: Dictionary = p.get_world_3d().direct_space_state.intersect_ray(bq)
+	var beam_pt: Vector3 = bh.position if not bh.is_empty() else sl.global_position - sl.global_transform.basis.z * 30.0
+	ms.searchlights[0][3] = ms.searchlights[0][0].rotation.y
+	ms.searchlights[0][2] = -ms.t * 0.32
+	await _stand(p, ms.ground(beam_pt), sl.global_position)
+	for i in 12:
+		ms.searchlights[0][2] = -ms.t * 0.32
+		await _wait(0.15)
+	await _wait(1.8)
+	_check(ms.alarm.raised, "a searchlight on Kade raises the alarm")
+	ms.alarm.stop()
+	for e in main.get_tree().get_nodes_in_group("enemy"):
+		e.forget()
+	var gp: Vector3 = ms.ground(ms.GEN) + Vector3(-2.2, 1.0, 0)
+	await _use(p, gp, ms.ground(ms.GEN) + Vector3(-3.4, 0, 0), 3.0)
+	_check(not ms.power_on, "generator cut, lights off")
+	await _stand(p, ms.ground(Vector3(-20, 0, 90)), ms.ground(Vector3.ZERO) + Vector3.UP * 4.0)
+	await _wait(0.4)
+	await _shot("camp_dark")
+	var door_it: Vector3 = ms.block.global_transform * Vector3(-7.7, 1.1, 0.8)
+	await _use(p, door_it, ms.block.global_transform * Vector3(-8.8, 0, 0.8), 2.0)
+	_check(not ms.door_open, "block stays shut without the keycard")
+	var kp: Vector3 = ms.ground(Vector3(ms.COMMANDANT.x + 2.0, 0, ms.COMMANDANT.z - 1.5)) + Vector3(0, 0.9, 0)
+	await _use(p, kp, ms.ground(Vector3(ms.COMMANDANT.x + 2.0, 0, ms.COMMANDANT.z - 0.1)), 1.5)
+	_check(ms.has_key, "commandant's keycard taken")
+	await _wait(0.8)
+	await _use(p, door_it, ms.block.global_transform * Vector3(-8.8, 0, 0.8), 2.0)
+	_check(ms.door_open, "interrogation block opened")
+	await _wait(1.5)
+	var cell_it: Vector3 = ms.block.global_transform * Vector3(1.4, 1.1, 0.0)
+	await _use(p, cell_it, ms.block.global_transform * Vector3(0.2, 0, 0.0), 2.5)
+	_check(ms.freed and ms.rauf.armed and ms.rauf.following, "Rauf freed, armed and following")
+	await _wait(1.6)
+	await _stand(p, ms.block.global_transform * Vector3(-1.0, 0, 1.5), ms.rauf.global_position + Vector3.UP * 1.3)
+	await _shot("rauf")
+	await _stand(p, ms.block.global_transform * Vector3(-12.0, 0, 3.0), ms.block.global_position)
+	var rok: bool = await _wait_until(func(): return ms.rauf.global_position.distance_to(p.global_position) < 5.0, 25.0)
+	_log("rauf at %s player %s reachable %s end %s" % [ms.rauf.global_position, p.global_position, ms.rauf.agent.is_target_reachable(), ms.rauf.agent.get_final_position()])
+	_check(rok, "Rauf follows Kade out of the block")
+	# Rauf fights: a guard close by in the open
+	var en = main.get_tree().get_nodes_in_group("enemy")
+	var guard = null
+	for e in en:
+		if not e.stationary:
+			guard = e
+			break
+	var gspot: Vector3 = ms.rauf.global_position + Vector3(-10, 0.2, 4)
+	for off in [Vector3(-10, 0, 4), Vector3(-8, 0, -8), Vector3(0, 0, 12), Vector3(-12, 0, 0), Vector3(8, 0, 10)]:
+		var c: Vector3 = ms.ground(ms.rauf.global_position + off)
+		var q := PhysicsRayQueryParameters3D.create(ms.rauf.global_position + Vector3.UP * 1.5, c + Vector3.UP * 1.4, 1)
+		if p.get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+			gspot = c + Vector3.UP * 0.2
+			break
+	guard.global_position = gspot
+	guard.state = guard.State.ALERT
+	guard.last_known = guard.global_position
+	guard.process_mode = Node.PROCESS_MODE_DISABLED
+	_check(await _wait_until(func(): return guard.state == guard.State.DEAD, 15.0), "Rauf shoots a hunting guard")
+	await _bring_ally(p, ms, ms.rauf, ms.LZ + Vector3(-12, 0, 6))
+	await _board_heli(p, ms, "mission 9")
+
+
+func _m10(p, ms) -> void:
+	await _wait(2.0)
+	await _shot("porch")
+	_check(await _wait_until(func(): return ms.brandt != null, 60.0), "Colonel Brandt arrives")
+	await _wait(1.0)
+	await _shot("brandt")
+	_check(await _wait_until(func(): return ms.phase == 1, 90.0), "the ambush: Kade wakes in the cellar")
+	_check(p.inv.size() == 1 and p.inv.has("knife"), "only the knife left (%s)" % [p.inv])
+	_check(not ms.allies.has(ms.rauf), "Rauf is gone")
+	await _wait(2.0)
+	await _shot("cellar")
+	p.god = true
+	var hp: Vector3 = ms.ground(ms.CELLAR) + Vector3(0, 1.0, -1.5)
+	await _use(p, hp, ms.ground(ms.CELLAR) + Vector3(0, 0, -0.4), 2.5)
+	_check(ms.phase == 2, "hatch forced open")
+	await _wait(1.0)
+	await _stand(p, ms.ground(ms.CELLAR) + Vector3(0, 0, -5.0), ms.ground(ms.CELLAR) + Vector3(0, 0, -20))
+	_check(absf(p.global_position.z - (ms.CELLAR.z - 5.0)) < 1.0, "out of the cellar")
+	# take a rifle from one of Brandt's men
+	var e = ms.squad[0]
+	e.take_damage(999.0, p.global_position)
+	await _wait(1.0)
+	var loot = null
+	for pk in main.get_tree().root.find_children("*", "Area3D", true, false):
+		if "kind" in pk and "item" in pk and pk.kind == "weapon" and pk.global_position.distance_to(e.global_position) < 3.0:
+			loot = pk
+	_check(loot != null, "the dead soldier dropped his rifle")
+	if loot != null:
+		await _stand(p, loot.global_position, loot.global_position + Vector3(0, 0, -5))
+		await _wait(1.0)
+	_check(await _wait_until(func(): return ms.phase == 3, 5.0), "rifle taken (%s)" % [p.inv])
+	await _stand(p, ms.ground(ms.ROAD) + Vector3(-30, 0, 30), ms.search_heli.global_position)
+	await _shot("search_heli")
+	for en in main.get_tree().get_nodes_in_group("enemy"):
+		en.forget()
+	await _stand(p, ms.ground(ms.ROAD) + Vector3(-4, 0, 6), ms.ground(ms.ROAD))
+	_check(await _wait_until(func(): return ms.done, 60.0), "mission 10 complete")
