@@ -50,6 +50,23 @@ const DEFS := {
 	"locomotive": {"path": SF + "locomotive_d89f7d/locomotive.glb", "size": 17.0, "axis": "length", "anchor": "bottom"},
 	"boxcar": {"path": SF + "railway_boxcar_freight_wagon_detailed_3d_model_6cede4/railway_boxcar_freight_wagon_detailed_3d_model.glb", "size": 14.5, "axis": "length", "anchor": "bottom"},
 	"flatcar": {"path": SF + "train_flatcar_d75522/train_flatcar.glb", "size": 14.5, "axis": "length", "anchor": "bottom"},
+	"cargo_ship": {"path": SF + "cargo_ship_b7c97d/cargo_ship.glb", "size": 118.0, "axis": "length", "anchor": "bottom"},
+	"dam": {"path": SF + "dam_during_winter_15f640/dam_during_winter.glb", "size": 150.0, "axis": "length", "anchor": "bottom"},
+	"server_rack": {"path": SF + "server_rack_62f677/server_rack.glb", "size": 2.0, "axis": "height", "anchor": "bottom"},
+	"launcher": {"path": SF + "shaanxi_sx2190_missile_launcher_a3cb34/shaanxi_sx2190_missile_launcher.glb", "size": 12.5, "axis": "length", "anchor": "bottom"},
+	"desert_rock": {"path": SF + "desert_rocks_stones_pack_c2208f/desert_rocks_stones_pack.glb", "node": "Cube_013", "size": 14.0, "axis": "length", "anchor": "bottom"},
+	"desert_rock2": {"path": SF + "desert_rocks_stones_pack_c2208f/desert_rocks_stones_pack.glb", "node": "Cube_009", "size": 9.0, "axis": "length", "anchor": "bottom"},
+	"desert_rock3": {"path": SF + "desert_rocks_stones_pack_c2208f/desert_rocks_stones_pack.glb", "node": "Cube_008", "size": 5.0, "axis": "length", "anchor": "bottom"},
+	"gen_unit": {"path": SF + "psx_industrial_pack_12cb74/psx_industrial_pack.glb", "node": "GeneratorUnit", "size": 1.4, "axis": "height", "anchor": "bottom"},
+	"transformer": {"path": SF + "psx_industrial_pack_12cb74/psx_industrial_pack.glb", "node": "TransformerBox", "size": 1.5, "axis": "height", "anchor": "bottom"},
+	"propane_tank": {"path": SF + "psx_industrial_pack_12cb74/psx_industrial_pack.glb", "node": "PropaneTank", "size": 5.0, "axis": "length", "anchor": "bottom"},
+	"locker": {"path": SF + "psx_industrial_pack_12cb74/psx_industrial_pack.glb", "node": "Locker2", "size": 1.9, "axis": "height", "anchor": "bottom"},
+	"pipes": {"path": SF + "psx_industrial_pack_12cb74/psx_industrial_pack.glb", "node": "MetalPipePile", "size": 2.5, "axis": "length", "anchor": "bottom"},
+	"concrete_pipes": {"path": SF + "psx_industrial_pack_12cb74/psx_industrial_pack.glb", "node": "ConcretePipePile", "size": 2.0, "axis": "length", "anchor": "bottom"},
+	"spool": {"path": SF + "psx_industrial_pack_12cb74/psx_industrial_pack.glb", "node": "Spool", "size": 2.0, "axis": "length", "anchor": "bottom"},
+	"dumpster": {"path": SF + "psx_industrial_pack_12cb74/psx_industrial_pack.glb", "node": "Dumpster", "size": 2.0, "axis": "length", "anchor": "bottom"},
+	"pallet": {"path": SF + "psx_industrial_pack_12cb74/psx_industrial_pack.glb", "node": "Pallet", "size": 1.25, "axis": "length", "anchor": "bottom"},
+	"metal_crate": {"path": SF + "psx_industrial_pack_12cb74/psx_industrial_pack.glb", "node": "CrateMetal2", "size": 1.5, "axis": "height", "anchor": "bottom"},
 	"bridge": {"path": SF + "granat_kamp_eisenbahnbr_cke_stiefern_2006_ab1253/granat_kamp_eisenbahnbr_cke_stiefern_2006.glb", "size": 60.0, "axis": "length", "anchor": "bottom"},
 	"control_tower": {"path": SF + "air_traffic_control_tower_84f215/air_traffic_control_tower.glb", "size": 22.0, "axis": "height", "anchor": "bottom"},
 	"mig23": {"path": SF + "mig_23_mld_7a13c9/mig_23_mld.glb", "size": 16.7, "axis": "length", "anchor": "bottom"},
@@ -138,7 +155,15 @@ func _prepare(id: String) -> Dictionary:
 	var raw := []
 	var aabb := AABB()
 	var first := true
-	for m in inst.find_children("*", "MeshInstance3D", true, false):
+	var src: Node = inst
+	if def.has("node"):   # one object out of an asset pack
+		var hits := inst.find_children(def.node, "", true, false)
+		if not hits.is_empty():
+			src = hits[0]
+	var meshes: Array = src.find_children("*", "MeshInstance3D", true, false)
+	if src is MeshInstance3D:
+		meshes.append(src)
+	for m in meshes:
 		if m.mesh == null or not m.is_visible_in_tree():
 			continue
 		var mesh: Mesh = m.mesh

@@ -444,6 +444,49 @@ func road(points: Array, width := 6.0, tex := "asphalt_02") -> void:
 	terrain.add_road(points, width, tex)
 
 
+## A sheet of animated water (river, reservoir, harbour). `dark` for night scenes.
+func water(pos: Vector3, size: Vector2, dark := false) -> MeshInstance3D:
+	var wmi := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = size
+	pm.subdivide_depth = int(clampf(size.y / 15.0, 2, 80))
+	pm.subdivide_width = int(clampf(size.x / 15.0, 2, 80))
+	wmi.mesh = pm
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+render_mode blend_mix, cull_disabled, depth_draw_always;
+uniform vec4 deep : source_color = vec4(0.12, 0.2, 0.2, 0.86);
+uniform vec4 shallow : source_color = vec4(0.32, 0.42, 0.38, 0.7);
+uniform vec2 uv_scale = vec2(8.0, 110.0);
+void vertex() {
+	VERTEX.y += sin(VERTEX.z * 0.25 + TIME * 1.3) * 0.05 + sin(VERTEX.x * 0.6 + TIME * 0.8) * 0.03;
+}
+void fragment() {
+	vec2 uv = UV * uv_scale + vec2(0.0, -TIME * 0.35);
+	float n = sin(uv.x * 6.0 + sin(uv.y * 3.1)) * 0.5 + sin(uv.y * 5.3 + uv.x * 1.7) * 0.5;
+	float edge = smoothstep(0.0, 0.25, min(UV.x, 1.0 - UV.x));
+	ALBEDO = mix(shallow.rgb, deep.rgb, edge) + n * 0.02;
+	ALPHA = mix(shallow.a, deep.a, edge);
+	ROUGHNESS = 0.08;
+	METALLIC = 0.0;
+	SPECULAR = 0.6;
+	NORMAL_MAP = normalize(vec3(0.5 + n * 0.06, 0.5 + cos(uv.y * 4.0) * 0.06, 1.0));
+}
+"""
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	mat.set_shader_parameter("uv_scale", Vector2(size.x / 9.0, size.y / 9.0))
+	if dark:
+		mat.set_shader_parameter("deep", Color(0.04, 0.07, 0.09, 0.92))
+		mat.set_shader_parameter("shallow", Color(0.1, 0.14, 0.16, 0.8))
+	wmi.material_override = mat
+	wmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(wmi)
+	wmi.global_position = pos
+	return wmi
+
+
 func lamp_light(pos: Vector3, energy := 2.0, rng_m := 16.0) -> OmniLight3D:
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.75, 0.45)

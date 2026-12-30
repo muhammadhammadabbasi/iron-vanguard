@@ -67,39 +67,7 @@ func _build_level() -> void:
 
 
 func _river() -> void:
-	var water := MeshInstance3D.new()
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(70, 940)
-	pm.subdivide_depth = 60
-	pm.subdivide_width = 6
-	water.mesh = pm
-	var sh := Shader.new()
-	sh.code = """
-shader_type spatial;
-render_mode blend_mix, cull_disabled, depth_draw_always;
-uniform vec4 deep : source_color = vec4(0.12, 0.2, 0.2, 0.86);
-uniform vec4 shallow : source_color = vec4(0.32, 0.42, 0.38, 0.7);
-void vertex() {
-	VERTEX.y += sin(VERTEX.z * 0.25 + TIME * 1.3) * 0.05 + sin(VERTEX.x * 0.6 + TIME * 0.8) * 0.03;
-}
-void fragment() {
-	vec2 uv = UV * vec2(8.0, 110.0) + vec2(0.0, -TIME * 0.35);
-	float n = sin(uv.x * 6.0 + sin(uv.y * 3.1)) * 0.5 + sin(uv.y * 5.3 + uv.x * 1.7) * 0.5;
-	float edge = smoothstep(0.0, 0.25, min(UV.x, 1.0 - UV.x));
-	ALBEDO = mix(shallow.rgb, deep.rgb, edge) + n * 0.02;
-	ALPHA = mix(shallow.a, deep.a, edge);
-	ROUGHNESS = 0.08;
-	METALLIC = 0.0;
-	SPECULAR = 0.6;
-	NORMAL_MAP = normalize(vec3(0.5 + n * 0.06, 0.5 + cos(uv.y * 4.0) * 0.06, 1.0));
-}
-"""
-	var mat := ShaderMaterial.new()
-	mat.shader = sh
-	water.material_override = mat
-	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(water)
-	water.global_position = Vector3(0, WATER_Y, 0)
+	water(Vector3(0, WATER_Y, 0), Vector2(70, 940))
 
 
 func _bridge() -> void:

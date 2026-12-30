@@ -125,6 +125,16 @@ func run(m) -> void:
 			await _m9(p, ms)
 		10:
 			await _m10(p, ms)
+		11:
+			await _m11(p, ms)
+		12:
+			await _m12(p, ms)
+		13:
+			await _m13(p, ms)
+		14:
+			await _m14(p, ms)
+		15:
+			await _m15(p, ms)
 	_finish()
 
 
@@ -816,3 +826,49 @@ func _m10(p, ms) -> void:
 		en.forget()
 	await _stand(p, ms.ground(ms.ROAD) + Vector3(-4, 0, 6), ms.ground(ms.ROAD))
 	_check(await _wait_until(func(): return ms.done, 60.0), "mission 10 complete")
+
+
+func _m11(p, ms) -> void:
+	await _wait(1.5)
+	await _shot("ridge")
+	_check(p.inv.size() == 2 and p.inv.has("m9") and not p.inv.has("m4"), "starts with only a pistol and a knife (%s)" % [p.inv])
+	_check(p.medkits == 0 and p.hp < 60.0, "starts hurt with no medkits")
+	for en in main.get_tree().get_nodes_in_group("enemy"):
+		en.forget()
+	var rk = _interactables("Hold [E] to take rifles")
+	_check(rk.size() == 1, "rifle rack in the armoury")
+	if rk.size() == 1:
+		await _use(p, rk[0].global_position, rk[0].global_position + Vector3(0, 0, 1.2), 2.0)
+	_check(ms.has_rifles and p.inv.has("m4") and p.inv.has("ak"), "rifles taken (%s)" % [p.inv])
+	await _shot("armoury")
+	var md = _interactables("Hold [E] to take the medical")
+	if md.size() == 1:
+		await _use(p, md[0].global_position, md[0].global_position + Vector3(1.4, 0, 0), 1.7)
+	_check(ms.has_meds and p.medkits == 3 and p.hp >= p.max_hp - 0.1, "medical supplies restore health")
+	var ph = _interactables("Hold [E] to take the satellite")
+	if ph.size() == 1:
+		await _use(p, ph[0].global_position, ph[0].global_position + Vector3(0, 0, 1.3), 1.5)
+	await _shot("comms")
+	_check(ms.has_phone, "satellite phone taken")
+	_check(await _wait_until(func(): return ms.called, 3.0), "Kade calls Malik")
+	await _alarm_behaviour(p, ms)
+	for en in main.get_tree().get_nodes_in_group("enemy"):
+		en.forget()
+	await _stand(p, ms.ground(ms.RIVER_ROAD) + Vector3(0, 0, 4), ms.ground(ms.RIVER_ROAD) + Vector3(20, 0, -20))
+	_check(await _wait_until(func(): return ms.done, 90.0), "mission 11 complete")
+
+
+func _m12(p, ms) -> void:
+	pass  # STUB
+
+
+func _m13(p, ms) -> void:
+	pass  # STUB
+
+
+func _m14(p, ms) -> void:
+	pass  # STUB
+
+
+func _m15(p, ms) -> void:
+	pass  # STUB

@@ -38,6 +38,21 @@ const MISSIONS := [
 	{"id": 10, "name": "BETRAYAL", "script": "res://scripts/missions/m10_betrayal.gd",
 		"place": "Forest safehouse", "time": "1830 HRS",
 		"brief": "Debrief with Colonel Brandt at the forest safehouse. Wait for the Colonel."},
+	{"id": 11, "name": "OFF THE GRID", "script": "res://scripts/missions/m11_off_the_grid.gd",
+		"place": "Morvan woods, militia outpost", "time": "0610 HRS",
+		"brief": "Branded a traitor and hunted, Kade has a pistol, a knife and nothing else. Raid the militia outpost below the ridge for rifles, medicine and a satellite phone, then get clear to the river road."},
+	{"id": 12, "name": "THE DAM", "script": "res://scripts/missions/m12_dam.gd",
+		"place": "Kraal hydroelectric dam", "time": "2150 HRS",
+		"brief": "General Zorin runs the Front from inside the Kraal dam. Get through the powerhouse turbine hall, take the control room keycard and copy everything on Zorin's command computer."},
+	{"id": 13, "name": "SIGNAL", "script": "res://scripts/missions/m13_signal.gd",
+		"place": "Mount Seth relay station", "time": "0430 HRS",
+		"brief": "Upload the Zorin-Brandt recordings to command through the old relay station on Mount Seth. Hold the station until the upload finishes, then destroy the transmitter so the call can't be traced."},
+	{"id": 14, "name": "CONVOY", "script": "res://scripts/missions/m14_convoy.gd",
+		"place": "Sarn desert highway", "time": "1320 HRS",
+		"brief": "Zorin's missile convoy is crossing the Sarn desert. Mine the highway, stop the convoy and recover the launch trigger before the launchers reach the coast."},
+	{"id": 15, "name": "HARBOUR", "script": "res://scripts/missions/m15_harbour.gd",
+		"place": "Port Vesk container terminal", "time": "0050 HRS",
+		"brief": "The freighter Morning Star is loading four warheads at Port Vesk. Cut the crane power, find the warhead containers among the stacks and mark each one with a beacon for the navy."},
 ]
 
 var difficulty := 1
@@ -45,7 +60,7 @@ var sensitivity := 0.3
 var fullscreen := true
 var quality := 1
 var volume := 0.9
-var unlocked := 10
+var unlocked := 15
 var current_mission := 1
 var skip_menu := false
 
@@ -147,7 +162,7 @@ func _load() -> void:
 	fullscreen = bool(cf.get_value("game", "fullscreen", true))
 	quality = clampi(int(cf.get_value("game", "quality", 1)), 0, 2)
 	volume = clampf(float(cf.get_value("game", "volume", 0.9)), 0.0, 1.0)
-	unlocked = clampi(int(cf.get_value("progress", "unlocked", 10)), 10, MISSIONS.size())
+	unlocked = clampi(int(cf.get_value("progress", "unlocked", 15)), 15, MISSIONS.size())
 
 
 func _input(event: InputEvent) -> void:
