@@ -4,7 +4,7 @@ Unicode True
 
 !define APPNAME "Iron Vanguard"
 !define APPKEY "IronVanguard"
-!define VERSION "0.7.0"
+!define VERSION "0.7.1"
 !define EXE "IronVanguard.exe"
 !include "parts.nsh"
 
@@ -16,7 +16,7 @@ RequestExecutionLevel admin
 SetCompressor /SOLID lzma
 BrandingText "${APPNAME} ${VERSION}"
 
-VIProductVersion "0.7.0.0"
+VIProductVersion "0.7.1.0"
 VIAddVersionKey "ProductName" "${APPNAME}"
 VIAddVersionKey "FileDescription" "${APPNAME} Setup"
 VIAddVersionKey "FileVersion" "${VERSION}"

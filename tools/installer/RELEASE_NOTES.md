@@ -1,5 +1,7 @@
 ## New in v0.7 - Act III: Ghost (missions 11-15)
 
+*v0.7.1: the alarm siren poles are back (their model was left out of v0.7.0).*
+
 - **11 Off the Grid** - alone, hurt and hunted: raid a militia outpost for rifles, medicine and a satellite phone. Malik answers.
 - **12 The Dam** - Zorin's HQ in a hydroelectric dam at night: turbine hall, keycard, service lift to the crest, copy his computer, rappel down the dam face.
 - **13 Signal** - hold a mountain relay station while the evidence uploads (the upload stalls if the Jackals reach the hut), then blow the transmitter.
