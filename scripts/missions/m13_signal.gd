@@ -39,7 +39,7 @@ func _build_level() -> void:
 	make_terrain({
 		"amplitude": 9.0, "rim_start": 330.0, "rim_height": 80.0, "seed_value": 130,
 		"layer_low": "dirt", "layer_mid": "rocky_terrain_02", "layer_rock": "rocky_terrain_02",
-		"layer_high": "snow_02", "snow_line": 38.0,
+		"layer_high": "snow_02", "snow_line": 80.0,
 		"patch_a": Color(0.5, 0.5, 0.4), "patch_b": Color(0.33, 0.33, 0.27),
 		"flats": [
 			{"pos": PEAK, "radius": 30.0, "blend": 26.0, "height": PEAK_H},

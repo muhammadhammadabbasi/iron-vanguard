@@ -3,8 +3,8 @@ extends "res://scripts/missions/mission_base.gd"
 ## where it runs through the pass, and stop Zorin's missile convoy. Take the launch trigger case from
 ## the command truck and blow both launchers. Only two are here: the third has gone for the coast.
 
-const START := Vector3(70, 0, -96)
-const RIDGE := Vector3(40, 0, -80)
+const START := Vector3(74, 0, -84)
+const RIDGE := Vector3(40, 0, -62)
 const MINE_A := Vector3(-6, 0, -1.8)
 const MINE_B := Vector3(6, 0, 1.8)
 const POST := Vector3(70, 0, 12)
@@ -31,19 +31,20 @@ func _build_level() -> void:
 	atmosphere("kloofendal_48d_partly_cloudy_puresky", Vector3(-62, 30, 0), Color(1.0, 0.9, 0.74), 1.7, Color(0.8, 0.72, 0.6), 0.0009, 1.1, 0.95)
 	make_terrain({
 		"size": 1000.0, "amplitude": 5.0, "rim_start": 440.0, "rim_height": 70.0, "seed_value": 140,
-		"layer_low": "coast_sand_rocks_02", "layer_mid": "coast_sand_rocks_02", "layer_rock": "rocky_terrain_02",
-		"tint": Color(1.08, 0.95, 0.8),
+		"layer_low": "dirt", "layer_mid": "coast_sand_rocks_02", "layer_rock": "rocky_terrain_02",
+		"tint": Color(1.3, 1.08, 0.78),
 		"patch_a": Color(0.78, 0.64, 0.46), "patch_b": Color(0.66, 0.52, 0.38),
 		"flats": [
 			{"pos": Vector3(0, 0, 0), "radius": 30.0, "blend": 30.0, "height": 0.0},
 			{"pos": Vector3(-300, 0, 0), "radius": 30.0, "blend": 40.0, "height": 0.0},
 			{"pos": Vector3(300, 0, 0), "radius": 30.0, "blend": 40.0, "height": 0.0},
 			{"pos": Vector3(-420, 0, 0), "radius": 30.0, "blend": 40.0, "height": 0.0},
-			{"pos": RIDGE, "radius": 26.0, "blend": 22.0, "height": 16.0},
+			{"pos": RIDGE, "radius": 20.0, "blend": 18.0, "height": 22.0},
+			{"pos": START, "radius": 8.0, "blend": 14.0, "height": 22.0},
 			{"pos": POST, "radius": 18.0, "blend": 12.0, "height": 0.0},
 		],
 		"hills": [
-			{"pos": Vector3(20, 0, -120), "radius": 110.0, "height": 24.0},
+			{"pos": Vector3(20, 0, -150), "radius": 110.0, "height": 24.0},
 			{"pos": Vector3(-60, 0, 120), "radius": 100.0, "height": 26.0},
 			{"pos": Vector3(200, 0, 140), "radius": 110.0, "height": 18.0},
 			{"pos": Vector3(-260, 0, -150), "radius": 120.0, "height": 20.0},
@@ -60,8 +61,8 @@ func _build_level() -> void:
 	scatter("desert_rock2", 46, Vector3.ZERO, 520.0, avoid + road_avoid, 12.0, "box", Vector2(0.7, 1.6))
 	scatter("desert_rock3", 90, Vector3.ZERO, 500.0, avoid + road_avoid, 0.0, "box", Vector2(0.5, 1.4))
 	# cover rocks on the ridge for the sniper position
-	place("desert_rock3", RIDGE.x - 6.0, RIDGE.z + 14.0, 0.4, "box")
-	place("desert_rock3", RIDGE.x + 8.0, RIDGE.z + 15.0, 2.0, "box")
+	place("desert_rock3", RIDGE.x - 14.0, RIDGE.z + 12.0, 0.4, "box")
+	place("desert_rock3", RIDGE.x - 22.0, RIDGE.z + 6.0, 2.0, "box")
 	_enemies()
 
 

@@ -71,7 +71,7 @@ const DEFS := {
 	"box_blue": {"path": SF + "psx_industrial_pack_12cb74/psx_industrial_pack.glb", "node": "CargoContainer", "size": 6.1, "axis": "length", "anchor": "bottom", "tint": Color(0.55, 0.95, 2.4)},
 	"box_green": {"path": SF + "psx_industrial_pack_12cb74/psx_industrial_pack.glb", "node": "CargoContainer", "size": 6.1, "axis": "length", "anchor": "bottom", "tint": Color(0.65, 1.7, 0.75)},
 	"box_grey": {"path": SF + "psx_industrial_pack_12cb74/psx_industrial_pack.glb", "node": "CargoContainer", "size": 6.1, "axis": "length", "anchor": "bottom", "tint": Color(1.7, 1.65, 1.6)},
-	"box_olive": {"path": SF + "psx_industrial_pack_12cb74/psx_industrial_pack.glb", "node": "CargoContainer", "size": 6.1, "axis": "length", "anchor": "bottom", "tint": Color(1.0, 1.15, 0.55)},
+	"box_olive": {"path": SF + "psx_industrial_pack_12cb74/psx_industrial_pack.glb", "node": "CargoContainer", "size": 6.1, "axis": "length", "anchor": "bottom", "paint": Color(0.2, 0.25, 0.14)},
 	"bridge": {"path": SF + "granat_kamp_eisenbahnbr_cke_stiefern_2006_ab1253/granat_kamp_eisenbahnbr_cke_stiefern_2006.glb", "size": 60.0, "axis": "length", "anchor": "bottom"},
 	"control_tower": {"path": SF + "air_traffic_control_tower_84f215/air_traffic_control_tower.glb", "size": 22.0, "axis": "height", "anchor": "bottom"},
 	"mig23": {"path": SF + "mig_23_mld_7a13c9/mig_23_mld.glb", "size": 16.7, "axis": "length", "anchor": "bottom"},
@@ -222,6 +222,17 @@ func _prepare(id: String) -> Dictionary:
 		for p in out.parts:
 			for i in p[2].size():
 				p[2][i] = _tinted(p[2][i], def.tint)
+	if def.has("paint"):   # plain painted finish (keeps the normal map, drops the colour texture)
+		for p in out.parts:
+			for i in p[2].size():
+				var m := StandardMaterial3D.new()
+				m.albedo_color = def.paint
+				m.roughness = 0.75
+				m.metallic = 0.15
+				if p[2][i] is BaseMaterial3D and p[2][i].normal_enabled:
+					m.normal_enabled = true
+					m.normal_texture = p[2][i].normal_texture
+				p[2][i] = m
 	_parts[id] = out
 	return out
 

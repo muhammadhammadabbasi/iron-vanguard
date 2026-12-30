@@ -479,6 +479,17 @@ func _m5(p, ms) -> void:
 
 ## Visual probe: every weapon in first person, an enemy up close, the M2 antenna.
 func _probe(p, ms) -> void:
+	# --view=x,y,z,lx,ly,lz[;...]: screenshots from given spots (y is above the ground)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--view="):
+			var n := 0
+			for v in a.substr(7).split(";"):
+				var f := v.split_floats(",")
+				await _stand(p, ms.ground(Vector3(f[0], 0, f[2])) + Vector3(0, f[1], 0), Vector3(f[3], f[4], f[5]))
+				await _wait(1.5)
+				await _shot("view_%d" % n)
+				n += 1
+			return
 	if mid == 2 and not "--quick" in OS.get_cmdline_user_args():
 		for i in 6:
 			await _wait(2.6)
@@ -978,6 +989,10 @@ func _m14(p, ms) -> void:
 	_check(await _wait_until(func(): return ms.stopped, 90.0), "lead truck hits the mine")
 	await _wait(1.0)
 	await _shot("boom")
+	var pv: Vector3 = p.global_position
+	await _stand(p, ms.convoy[1].global_position + Vector3(14, 0, -12), ms.convoy[1].global_position + Vector3(0, 1.5, 0))
+	await _shot("launcher_close")
+	await _stand(p, pv - Vector3(0, 0.3, 0), ms.convoy[0].global_position)
 	_check(ms.escorts.size() >= 6, "escort bails out (%d)" % ms.escorts.size())
 	_check(not ms.trigger_it.enabled, "trigger case locked while the escort fights")
 	for e in ms.escorts:
@@ -1013,6 +1028,8 @@ func _m15(p, ms) -> void:
 	await _use(p, pw[0].global_position, pw[0].global_position + Vector3(0, -1.0, 1.2), 2.6)
 	_check(not ms.crane_on, "crane power cut")
 	await _shot("crane")
+	await _stand(p, Vector3(ms.SHIP.x + 70.0, ms.QUAY_H, ms.QUAY_Z + 10.0), Vector3(ms.SHIP.x, 8.0, ms.SHIP.z))
+	await _shot("ship")
 	var bc = _interactables("Hold [E] to fix a navy beacon")
 	_check(bc.size() == 3 and not bc[0].enabled, "beacons locked until the manifest is read")
 	var mf = _interactables("Hold [E] to read the loading manifest")

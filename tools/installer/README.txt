@@ -1,7 +1,7 @@
-IRON VANGUARD  v0.6  -  Tactical stealth shooter
+IRON VANGUARD  v0.7  -  Tactical stealth shooter
 =================================================
 
-Missions in this build (1-10 of a 20-mission campaign):
+Missions in this build (1-15 of a 20-mission campaign):
 ACT I - THE LIST
   01 BLACKOUT      - HALO jump from a C-130, blow the radio mast, steal the laptop, helicopter extraction
   02 SILENT PASS   - Black Hawk insertion, mountain village, checkpoint, keycard, meet Lt. Rauf
@@ -14,6 +14,12 @@ ACT II - BETRAYAL
   08 BURNED BRIDGE - Rig the bridge piers and drop the bridge before the convoy crosses
   09 BLACK SITE    - Forest prison camp at night: cut the searchlights, free Rauf, fight your way out
   10 BETRAYAL      - Ambushed by Colonel Brandt: escape with only a knife, take a rifle, reach the road
+ACT III - GHOST
+  11 OFF THE GRID  - Alone and hunted: raid a militia outpost for rifles, medicine and a satellite phone
+  12 THE DAM       - Zorin's dam HQ at night: turbine hall, keycard, service lift, copy his files, rappel out
+  13 SIGNAL        - Hold the mountain relay station while the evidence uploads, then blow the transmitter
+  14 CONVOY        - Desert highway: mine the pass, stop the missile convoy, take the launch trigger
+  15 HARBOUR       - Night container port: cut the crane, read the manifest, mark the warhead containers
 
 CONTROLS
   Move W A S D | Look Mouse | Fire / Aim Left / Right mouse | Reload R

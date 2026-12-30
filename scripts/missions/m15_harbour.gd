@@ -141,6 +141,10 @@ func _yard() -> void:
 	for i in WARHEADS.size():
 		var wh: Vector3 = WARHEADS[i]
 		place("box_olive", wh.x, wh.z, 0.0, "box")
+		var sign_pos := ground(wh) + Vector3(0, 1.7, 3.08)
+		Geo.mesh_box(nav, Vector3(0.7, 0.7, 0.02), sign_pos, Fx.pbr("metal_plate", 0.5, Color(0.95, 0.8, 0.1)))
+		Geo.mesh_cyl(nav, 0.12, 0.03, sign_pos + Vector3(0, 0, 0.02), Fx.mats["gun_dark"], Vector3(PI / 2.0, 0, 0))
+		lamp_light(ground(wh) + Vector3(0, 3.0, 5.0), 0.8, 7.0)
 		var it := interact(ground(wh) + Vector3(0, 1.2, 3.4), "Hold [E] to fix a navy beacon to the container", "FIXING THE BEACON...", 2.0, _on_beacon.bind(i), 2.0)
 		it.enabled = false
 		it.add_to_group("warhead_beacon")
