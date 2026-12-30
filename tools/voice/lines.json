@@ -48,9 +48,10 @@
    "length_scale": 1.0
   },
   "zorin": {
-   "model": "en_US-danny-low",
+   "model": "en_GB-northern_english_male-medium",
    "radio": true,
-   "length_scale": 1.08
+   "length_scale": 1.12,
+   "pitch": 0.88
   }
  },
  "lines": [
