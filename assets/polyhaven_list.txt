@@ -34,3 +34,8 @@ model table
 model wooden chair
 model metal shelf
 model rock
+# --- Act III ---
+texture sand
+texture desert rock
+hdri desert
+hdri harbour night

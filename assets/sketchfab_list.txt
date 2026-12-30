@@ -81,3 +81,14 @@ search diesel generator | max 20000
 search military barracks | max 50000
 search police car | max 30000
 search prison cell bars | max 10000
+
+# Act III (missions 11-15)
+search concrete dam | max 80000
+search hydro turbine generator | max 40000
+search satellite dish | max 30000
+search server rack | max 20000
+search cargo ship | max 80000
+search container crane | max 60000
+search missile launcher truck | max 80000
+search desert rock | max 30000
+search industrial pipes | max 30000
