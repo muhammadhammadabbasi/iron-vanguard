@@ -70,3 +70,10 @@ Textures, skies and props: Poly Haven (CC0).
 - **Diesel generator** by epilogueronin - CC Attribution - https://sketchfab.com/3d-models/7a0b72c7d01944a8aafab59d44eb120e
 - **Fairheaven LT '80 Cop Cruiser - Low poly model** by Daniel Zhabotinsky - CC Attribution - https://sketchfab.com/3d-models/61766c1e6e1e4b2b803c174f33433a74
 - **Prison cell door** by Rivaldragon - CC Attribution - https://sketchfab.com/3d-models/f8148fab4dc44903b9644170edf0e58c
+- **Dam during winter** by Оrрндп ЯТG - CC Attribution - https://sketchfab.com/3d-models/15f640fda8f14a4997850ab62d87a99b
+- **Server Rack** by Spellkaze - CC Attribution - https://sketchfab.com/3d-models/62f6779cb7e448b19aaf58544c3c7218
+- **Cargo ship** by hungry_drifter - CC Attribution - https://sketchfab.com/3d-models/b7c97df584824ca682d26daabf401f87
+- **PSX Industrial Pack** by Tomitos - CC Attribution - https://sketchfab.com/3d-models/12cb749961974f94a4063e67dafb2d76
+- **Shaanxi SX2190 Missile Launcher** by Muhamad Mirza Arrafi - CC Attribution - https://sketchfab.com/3d-models/a3cb343f3bf8486c8a0482df5b753c38
+- **Desert | Rocks | Stones | Pack** by YadroGames - CC Attribution - https://sketchfab.com/3d-models/c2208f5ccc004f1681d27de67fe75799
+- **Construction Site Asset Pack** by vmatthew - CC Attribution - https://sketchfab.com/3d-models/a6cccf5af6514f2f9289beeead38fe1b
