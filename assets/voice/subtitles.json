@@ -634,5 +634,209 @@
  "m10_malik_2": {
   "speaker": "malik",
   "text": "I can't protect you anymore. Trust no one. Not even me."
+ },
+ "m11_intro_1": {
+  "speaker": "kade",
+  "text": "Three days in the woods. No food, no radio, two pistol magazines. Brandt says I'm a traitor."
+ },
+ "m11_intro_2": {
+  "speaker": "kade",
+  "text": "Militia outpost below the ridge. They'll have rifles, medicine, and a satellite phone."
+ },
+ "m11_food": {
+  "speaker": "kade",
+  "text": "Medical kit. That will do."
+ },
+ "m11_rifle": {
+  "speaker": "kade",
+  "text": "Rifles in the armoury. Now we're even."
+ },
+ "m11_phone": {
+  "speaker": "kade",
+  "text": "Satellite phone. Let's hope somebody still answers."
+ },
+ "m11_call_1": {
+  "speaker": "kade",
+  "text": "Overwatch, this is Vanguard One. Anyone there?"
+ },
+ "m11_call_2": {
+  "speaker": "malik",
+  "text": "Kade? Thank God. Listen to me. Command suspended me for defending you. I'm calling from home."
+ },
+ "m11_call_3": {
+  "speaker": "malik",
+  "text": "I believe you. If we prove Brandt sold the weapons, you're cleared. Zorin keeps everything. Find his records."
+ },
+ "m11_call_4": {
+  "speaker": "malik",
+  "text": "Get clear of the outpost. Go north to the river road. I'll send you the dam coordinates."
+ },
+ "m11_end": {
+  "speaker": "kade",
+  "text": "Heading north. Malik, if you're lying to me, I'll find out."
+ },
+ "m12_intro_1": {
+  "speaker": "malik",
+  "text": "The Kraal dam. Zorin runs the Front from the control rooms inside it."
+ },
+ "m12_intro_2": {
+  "speaker": "malik",
+  "text": "His command computer is in the upper control room. Get through the turbine halls and take everything on it."
+ },
+ "m12_intro_3": {
+  "speaker": "kade",
+  "text": "Big concrete walls, one way in, one way out. My favourite."
+ },
+ "m12_hall": {
+  "speaker": "kade",
+  "text": "Turbine hall. Loud enough to hide a gunshot."
+ },
+ "m12_keycard": {
+  "speaker": "kade",
+  "text": "Control room keycard."
+ },
+ "m12_hack_1": {
+  "speaker": "kade",
+  "text": "I'm on his computer. Copying the files."
+ },
+ "m12_hack_2": {
+  "speaker": "zorin",
+  "text": "Colonel, the shipment is ready. Four warheads, as you asked."
+ },
+ "m12_hack_3": {
+  "speaker": "brandt",
+  "text": "Good. Move them after the bridge. My people will keep the Task Force looking the wrong way."
+ },
+ "m12_hack_4": {
+  "speaker": "malik",
+  "text": "That's Brandt's voice. Kade, this is the proof. Now get out of there."
+ },
+ "m12_exit": {
+  "speaker": "malik",
+  "text": "The spillway gallery leads down to the river. Go!"
+ },
+ "m12_end": {
+  "speaker": "kade",
+  "text": "I'm out. Malik, we need to send this to someone Brandt can't touch."
+ },
+ "m13_intro_1": {
+  "speaker": "malik",
+  "text": "The only uplink strong enough to reach command is the old relay station on Mount Seth."
+ },
+ "m13_intro_2": {
+  "speaker": "malik",
+  "text": "Clear the station and start the upload. It takes a few minutes. The Jackals will see the signal."
+ },
+ "m13_intro_3": {
+  "speaker": "kade",
+  "text": "So I hold a hill until a progress bar finishes. Wonderful."
+ },
+ "m13_upload_start": {
+  "speaker": "kade",
+  "text": "Upload started. Here they come."
+ },
+ "m13_wave": {
+  "speaker": "malik",
+  "text": "Trucks on the north road! More of them!"
+ },
+ "m13_half": {
+  "speaker": "malik",
+  "text": "Fifty percent. Keep them off the dish!"
+ },
+ "m13_done": {
+  "speaker": "malik",
+  "text": "Upload complete! Command has the recordings. Now destroy the relay, they'll trace the call."
+ },
+ "m13_c4": {
+  "speaker": "kade",
+  "text": "Charge set on the transmitter."
+ },
+ "m13_end": {
+  "speaker": "malik",
+  "text": "Command is reading it now. Kade... the missile convoy left Zorin's depot an hour ago."
+ },
+ "m13_fail_dish": {
+  "speaker": "malik",
+  "text": "They destroyed the dish. The upload is lost."
+ },
+ "m14_intro_1": {
+  "speaker": "malik",
+  "text": "The missile convoy is on the Sarn desert highway. Three launch trucks, escort jeeps."
+ },
+ "m14_intro_2": {
+  "speaker": "malik",
+  "text": "Stop the convoy and recover the launch trigger. Without it, the missiles can't fire."
+ },
+ "m14_intro_3": {
+  "speaker": "kade",
+  "text": "Mines on the road, rifle on the ridge. Let's see how fast they drive."
+ },
+ "m14_mines": {
+  "speaker": "kade",
+  "text": "Mines are set. Now I wait."
+ },
+ "m14_coming": {
+  "speaker": "kade",
+  "text": "Dust on the horizon. Convoy's coming."
+ },
+ "m14_boom": {
+  "speaker": "kade",
+  "text": "Lead truck is down!"
+ },
+ "m14_trigger": {
+  "speaker": "kade",
+  "text": "Got the launch trigger case."
+ },
+ "m14_count": {
+  "speaker": "kade",
+  "text": "Malik, there are only two launchers here. The third truck is missing."
+ },
+ "m14_end": {
+  "speaker": "malik",
+  "text": "Satellite shows one launcher heading for the coast. Zorin is shipping the warheads out from Port Vesk."
+ },
+ "m14_fail": {
+  "speaker": "malik",
+  "text": "The convoy got away. Mission failed."
+ },
+ "m15_intro_1": {
+  "speaker": "malik",
+  "text": "Port Vesk. A freighter called the Morning Star is loading tonight. The warheads are in four containers."
+ },
+ "m15_intro_2": {
+  "speaker": "malik",
+  "text": "Find the warhead containers and mark them with the beacons. A navy team will board when you're clear."
+ },
+ "m15_intro_3": {
+  "speaker": "kade",
+  "text": "Four containers in a port full of containers. Easy."
+ },
+ "m15_crane": {
+  "speaker": "kade",
+  "text": "The crane is loading them onto the ship. I need to stop it."
+ },
+ "m15_crane_off": {
+  "speaker": "kade",
+  "text": "Crane control is dead. Nothing goes on board now."
+ },
+ "m15_found": {
+  "speaker": "kade",
+  "text": "Warhead container. Beacon on."
+ },
+ "m15_three": {
+  "speaker": "kade",
+  "text": "Three beacons. Malik, the fourth container isn't here."
+ },
+ "m15_four_1": {
+  "speaker": "malik",
+  "text": "The manifest says the fourth went out by road this afternoon. To an old missile silo in the mountains."
+ },
+ "m15_four_2": {
+  "speaker": "malik",
+  "text": "Dead Hand. Brandt wants a working missile, Kade. Get off that dock. The navy is coming in."
+ },
+ "m15_end": {
+  "speaker": "kade",
+  "text": "On the boat. Malik, next stop the silo."
  }
 }
