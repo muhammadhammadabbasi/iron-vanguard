@@ -285,10 +285,10 @@ func scatter(id: String, count: int, center: Vector3, radius: float, avoid: Arra
 
 ## Realistic block building with PBR walls, door/window openings, floor, flat or pitched roof and a light.
 ## openings: [[side ("n"|"s"|"e"|"w"), offset, width, bottom, top], ...]
-func house(center: Vector3, size: Vector3, openings: Array, wall_tex := "painted_plaster_wall", roof := "flat", yaw := 0.0) -> Node3D:
+func house(center: Vector3, size: Vector3, openings: Array, wall_tex := "painted_plaster_wall", roof := "flat", yaw := 0.0, floor_y := NAN) -> Node3D:
 	var root := Node3D.new()
 	nav.add_child(root)
-	var base_y := h(center.x, center.z)
+	var base_y := h(center.x, center.z) if is_nan(floor_y) else floor_y
 	root.position = Vector3(center.x, base_y, center.z)
 	root.rotation.y = yaw
 	var wall := Fx.pbr(wall_tex, 0.45, Color(0.82, 0.78, 0.72) if wall_tex == "painted_plaster_wall" else Color.WHITE)
@@ -509,7 +509,7 @@ func spawn_enemy(pos: Vector3, look := Vector3.ZERO, patrol := [], stationary :=
 	e.uniform = enemy_uniform
 	var pts := []
 	for p in patrol:
-		pts.append(ground(p))
+		pts.append(ground(p) if p.y < 0.5 else p)   # raised points (roofs, dam crest) are kept as given
 	e.patrol_points = pts
 	for g in groups:
 		e.add_to_group(g)

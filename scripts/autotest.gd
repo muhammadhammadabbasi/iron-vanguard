@@ -859,16 +859,180 @@ func _m11(p, ms) -> void:
 
 
 func _m12(p, ms) -> void:
-	pass  # STUB
+	await _wait(1.5)
+	await _shot("approach")
+	for en in main.get_tree().get_nodes_in_group("enemy"):
+		en.forget()
+	# the dam must be solid where the level expects it: apron, crest, lake
+	var st = p.get_world_3d().direct_space_state
+	for q in [[Vector3(50, 0, 14), ms.APRON_Y], [Vector3(10, 0, -6.0), ms.CREST_Y], [Vector3(60, 0, 40), ms.APRON_Y]]:
+		var r = st.intersect_ray(PhysicsRayQueryParameters3D.create(q[0] + Vector3.UP * 60, q[0] + Vector3.DOWN * 20, 1))
+		_check(r and absf(r.position.y - q[1]) < 1.2, "dam surface at %s is at %.1f m (got %s)" % [q[0], q[1], r.position.y if r else "nothing"])
+	await _stand(p, ms.ground(ms.HALL) + Vector3(-5, ms.APRON_Y, 5), ms.ground(ms.HALL) + Vector3(5, 3, -2))
+	await _shot("turbine_hall")
+	_check(await _wait_until(func(): return ms.step == 2, 3.0), "turbine hall reached")
+	var card = _interactables("Hold [E] to take the control room")
+	_check(card.size() == 1, "keycard in the shift office")
+	var lift = _interactables("Hold [E] to call the service lift")
+	await _use(p, lift[0].global_position, lift[0].global_position + Vector3(0, -1.0, 1.0), 2.0)
+	_check(not ms.on_crest, "the lift refuses without the keycard")
+	if card.size() == 1:
+		await _use(p, card[0].global_position, card[0].global_position + Vector3(0, -0.9, 1.2), 1.2)
+	_check(ms.has_card, "keycard taken")
+	await _use(p, lift[0].global_position, lift[0].global_position + Vector3(0, -1.0, 1.0), 2.0)
+	_check(await _wait_until(func(): return ms.step == 4, 5.0), "service lift to the crest")
+	await _wait(1.5)
+	_check(absf(p.global_position.y - ms.CREST_Y) < 1.5, "standing on the crest (y %.1f)" % p.global_position.y)
+	await _shot("crest")
+	for en in main.get_tree().get_nodes_in_group("enemy"):
+		if en.global_position.y > ms.CREST_Y - 2.0:
+			en.take_damage(999.0, p.global_position)
+	await _use(p, ms.computer.global_position, ms.computer.global_position + Vector3(0, -1.0, 0.8), 6.8)
+	_check(ms.hacked, "Zorin's files copied")
+	await _shot("computer")
+	_check(await _wait_until(func(): return ms.alarm.raised, 60.0), "the alarm goes off after the recordings")
+	ms.alarm.stop()
+	var rope = _interactables("Hold [E] to rappel")
+	_check(rope.size() == 1, "rope at the crest railing")
+	if rope.size() == 1:
+		await _use(p, rope[0].global_position, rope[0].global_position + Vector3(0, -1.0, 0.8), 1.8)
+	_check(await _wait_until(func(): return ms.step == 6, 5.0), "rappelled down the dam face")
+	await _wait(1.0)
+	_check(p.global_position.y < 3.0, "at the foot of the dam (y %.1f)" % p.global_position.y)
+	await _shot("dam_face")
+	for en in main.get_tree().get_nodes_in_group("enemy"):
+		en.forget()
+	await _stand(p, ms.ground(ms.EXIT) + Vector3(0, 0, -4), ms.ground(ms.EXIT) + Vector3(0, 0, 20))
+	_check(await _wait_until(func(): return ms.done, 60.0), "mission 12 complete")
 
 
 func _m13(p, ms) -> void:
-	pass  # STUB
+	await _wait(1.5)
+	await _shot("trail")
+	_check(ms.h(0, 0) > 40.0, "relay station on the summit (%.0f m)" % ms.h(0, 0))
+	_check(not ms.console.enabled, "upload locked until the station is clear")
+	for en in main.get_tree().get_nodes_in_group("enemy"):
+		if Vector2(en.global_position.x, en.global_position.z).length() < 32.0:
+			en.take_damage(999.0, p.global_position)
+	_check(await _wait_until(func(): return ms.step == 2, 3.0), "station cleared")
+	await _use(p, ms.console.global_position, ms.console.global_position + Vector3(0, -1.0, 1.0), 3.0)
+	_check(ms.uploading, "upload started")
+	_check(main.get_tree().get_nodes_in_group("wave").size() >= 3, "first wave of trucks")
+	await _stand(p, ms.ground(ms.HUT) + Vector3(2, 0, 6), ms.ground(ms.WAVE_ROADS[0][1]))
+	await _shot("hold")
+	# the upload must stall while the Jackals are at the hut, and run when they're not
+	var w = main.get_tree().get_nodes_in_group("wave")[0]
+	w.global_position = ms.ground(ms.HUT) + Vector3(3, 0.2, 5)
+	await _wait(1.0)
+	var u0: float = ms.upload
+	await _wait(2.0)
+	_check(ms.stalled and absf(ms.upload - u0) < 0.01, "upload stalls with an enemy at the hut")
+	w.take_damage(999.0, p.global_position)
+	await _wait(1.0)
+	_check(not ms.stalled, "upload resumes")
+	# waves: they must come up the roads (not stand still) - check one has moved towards the summit
+	var e2 = null
+	for en in main.get_tree().get_nodes_in_group("wave"):
+		if en.is_in_group("enemy") and (e2 == null or en.global_position.distance_to(ms.ground(ms.HUT)) > e2.global_position.distance_to(ms.ground(ms.HUT))):
+			e2 = en
+	var d0: float = e2.global_position.distance_to(ms.ground(ms.HUT))
+	await _wait(12.0)
+	_check(is_instance_valid(e2) and e2.global_position.distance_to(ms.ground(ms.HUT)) < d0 - 10.0, "waves advance up the mountain (%.0f m)" % d0)
+	for en in main.get_tree().get_nodes_in_group("wave"):
+		en.take_damage(999.0, p.global_position)
+	ms.upload = ms.UPLOAD_TIME - 3.0
+	_check(await _wait_until(func(): return ms.uploaded, 30.0), "upload complete")
+	_check(ms.wave >= 2, "more waves arrived (%d)" % ms.wave)
+	for en in main.get_tree().get_nodes_in_group("wave"):
+		en.take_damage(999.0, p.global_position)
+	var c4 = _interactables("Hold [E] to plant C4 on the transmitter")
+	await _use(p, c4[0].global_position, c4[0].global_position + Vector3(0, -1.0, 1.2), 3.5)
+	_check(ms.planted, "C4 on the transmitter")
+	await _stand(p, ms.ground(ms.HUT) + Vector3(-30, 0, 30), ms.ground(ms.DISH) + Vector3(0, 4, 0))
+	_check(await _wait_until(func(): return ms.blown, 40.0), "transmitter destroyed")
+	await _wait(0.6)
+	await _shot("dish_blown")
+	for en in main.get_tree().get_nodes_in_group("enemy"):
+		en.forget()
+	await _stand(p, ms.ground(ms.EXIT) + Vector3(0, 0, 4), ms.ground(ms.EXIT) + Vector3(-20, 0, -20))
+	_check(await _wait_until(func(): return ms.done, 60.0), "mission 13 complete")
 
 
 func _m14(p, ms) -> void:
-	pass  # STUB
+	await _wait(1.5)
+	await _shot("ridge")
+	for en in main.get_tree().get_nodes_in_group("enemy"):
+		en.forget()
+	var mines = _interactables("Hold [E] to plant a mine")
+	_check(mines.size() == 2, "two mine points on the highway")
+	for m in mines:
+		await _use(p, m.global_position, m.global_position + Vector3(0, -0.4, 1.4), 3.0)
+	_check(ms.mines == 2, "both mines armed")
+	await _stand(p, ms.ground(ms.RIDGE) + Vector3(0, 0, 16), Vector3(-60, 2, 0))
+	_check(await _wait_until(func(): return ms.convoy_on, 10.0), "the convoy comes")
+	await _wait(3.0)
+	var x0: float = ms.convoy[0].global_position.x
+	await _wait(2.0)
+	_check(ms.convoy[0].global_position.x > x0 + 10.0, "convoy driving east (%.0f -> %.0f)" % [x0, ms.convoy[0].global_position.x])
+	await _shot("convoy")
+	_check(await _wait_until(func(): return ms.stopped, 90.0), "lead truck hits the mine")
+	await _wait(1.0)
+	await _shot("boom")
+	_check(ms.escorts.size() >= 6, "escort bails out (%d)" % ms.escorts.size())
+	_check(not ms.trigger_it.enabled, "trigger case locked while the escort fights")
+	for e in ms.escorts:
+		if is_instance_valid(e) and e.is_in_group("enemy"):
+			e.take_damage(999.0, p.global_position)
+	await _wait(0.5)
+	_check(ms.trigger_it.enabled, "trigger case reachable once the escort is down")
+	await _use(p, ms.trigger_it.global_position, ms.trigger_it.global_position + Vector3(0, -1.2, 1.3), 2.6)
+	_check(ms.has_trigger, "launch trigger recovered")
+	for en in main.get_tree().get_nodes_in_group("enemy"):
+		en.forget()
+	var c4 = _interactables("Hold [E] to plant C4 on the launcher")
+	_check(c4.size() == 2, "C4 points on both launchers")
+	for it in c4:
+		await _use(p, it.global_position, it.global_position + Vector3(0, -1.0, 1.4), 3.0)
+	_check(ms.c4_left == 0, "both launchers rigged")
+	await _stand(p, ms.ground(ms.RIDGE) + Vector3(0, 0, 16), ms.convoy[1].global_position)
+	_check(await _wait_until(func(): return ms.launchers_blown == 2, 30.0), "both launchers destroyed")
+	await _wait(0.5)
+	await _shot("launchers")
+	_check(await _wait_until(func(): return ms.done, 60.0), "mission 14 complete")
 
 
 func _m15(p, ms) -> void:
-	pass  # STUB
+	await _wait(1.5)
+	await _shot("gate")
+	for en in main.get_tree().get_nodes_in_group("enemy"):
+		en.forget()
+	var z0: float = ms.trolley.position.z
+	await _wait(3.0)
+	_check(absf(ms.trolley.position.z - z0) > 0.5, "crane is loading the ship")
+	var pw = _interactables("Hold [E] to cut the crane power")
+	await _use(p, pw[0].global_position, pw[0].global_position + Vector3(0, -1.0, 1.2), 2.6)
+	_check(not ms.crane_on, "crane power cut")
+	await _shot("crane")
+	var bc = _interactables("Hold [E] to fix a navy beacon")
+	_check(bc.size() == 3 and not bc[0].enabled, "beacons locked until the manifest is read")
+	var mf = _interactables("Hold [E] to read the loading manifest")
+	await _use(p, mf[0].global_position, mf[0].global_position + Vector3(0, -0.9, 1.2), 2.6)
+	_check(ms.manifest and bc[0].enabled, "manifest read")
+	# each warhead container door must be reachable on foot from the lane in front of it
+	for it in bc:
+		var path := NavigationServer3D.map_get_path(p.get_world_3d().navigation_map, ms.ground(ms.START), it.global_position, true)
+		_check(path.size() > 1 and path[path.size() - 1].distance_to(it.global_position) < 2.5, "warhead container at %s reachable" % it.global_position)
+	for it in bc:
+		await _use(p, it.global_position, it.global_position + Vector3(0, -1.0, 1.4), 2.6)
+	_check(ms.beacons == 3, "three beacons fixed (%d)" % ms.beacons)
+	await _shot("beacon")
+	for en in main.get_tree().get_nodes_in_group("enemy"):
+		en.forget()
+	await _stand(p, Vector3(ms.BOAT.x, ms.QUAY_H, ms.QUAY_Z + 3.0), ms.boat.global_position)
+	await _hold("move_forward", 5.0)
+	_check(await _wait_until(func(): return ms.reached, 6.0), "walked down the steps onto the pilot boat")
+	if not ms.reached:
+		await _stand(p, ms.boat.global_position + Vector3(0, 1.0, 0), ms.SHIP)
+	await _wait(3.0)
+	await _shot("boat")
+	_check(await _wait_until(func(): return ms.done, 60.0), "mission 15 complete")
